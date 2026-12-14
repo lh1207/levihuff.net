@@ -17,7 +17,7 @@ npm run test:watch # Vitest in watch mode
 
 ## Architecture
 
-This is an [Eleventy (11ty)](https://www.11ty.dev/) static site. The security candidate pins the official Eleventy 4.0.0-alpha.10 prerelease; Node must satisfy package.json's supported range (22.15+, 24, or 26+). `npm run build` reads `src/` and outputs plain HTML/CSS to `_site/`. Deployment happens automatically on push to `main` via GitHub Actions (`deploy.yml`: test, build, FTP-deploy). `ci.yml` runs tests on PRs and non-main pushes; `security.yml` runs gitleaks, an `.env` guard, a zero-vulnerability audit with no exceptions, and registry signature verification.
+This is an [Eleventy (11ty)](https://www.11ty.dev/) static site. The security candidate pins the official Eleventy 4.0.0-alpha.13 prerelease; Node must satisfy package.json's supported range (22.22.2+, 24.15+, or 26+). `npm run build` reads `src/` and outputs plain HTML/CSS to `_site/`. Deployment happens automatically on push to `main` via GitHub Actions (`deploy.yml`: test, build, FTP-deploy). `ci.yml` runs tests on PRs and non-main pushes; `security.yml` runs gitleaks, an `.env` guard, a zero-vulnerability audit with no exceptions, and registry signature verification.
 
 The Eleventy config file is `eleventy.config.cjs` — there is no `.eleventy.js`.
 

@@ -26,7 +26,7 @@ Regenerate the downloadable resume with `python3 scripts/build-resume.py` (requi
 
 ## Quick start
 
-**Requirements:** Node.js 22.15+ on the Node 22 line, Node 24, or Node 26+ (CI runs on Node 22).
+**Requirements:** Node.js 22.22.2+ on the Node 22 line, Node 24.15+, or Node 26+ (CI runs on Node 22).
 
 ```bash
 git clone <repo>
@@ -43,12 +43,12 @@ No `.env` file or local secrets are needed for development.
 
 | Layer | Technology |
 |---|---|
-| Static site generator | Eleventy 4.0.0-alpha.10 security candidate (`eleventy.config.cjs`; official prerelease) |
+| Static site generator | Eleventy 4.0.0-alpha.13 security candidate (`eleventy.config.cjs`; official prerelease) |
 | Templates | Nunjucks, Markdown (`markdown-it` + `markdown-it-anchor`) |
 | CSS | Tailwind CSS 4.x (`@tailwindcss/cli`) |
 | Client-side interactivity | Vue 3 CDN islands (project filter, blog tag filter) |
-| Animations | Motion One 10.x (CDN, ESM import, gated on `prefers-reduced-motion`) |
-| Tests | Vitest 5.0.3 |
+| Animations | Motion 15.x (CDN, ESM import, gated on `prefers-reduced-motion`) |
+| Tests | Vitest 5.1.x |
 | CI | GitHub Actions (tests, security scanning, deploy) |
 | Deploy | FTP via `SamKirkland/FTP-Deploy-Action` |
 | Hosting | Porkbun shared hosting |

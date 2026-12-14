@@ -18,7 +18,7 @@ npm run audit:ci   # Zero known vulnerabilities at every severity; no exceptions
 
 ## Architecture
 
-This is an [Eleventy (11ty)](https://www.11ty.dev/) static site. The security candidate pins Eleventy 4.0.0-alpha.10; this is an official prerelease, requiring Node 22.15 or newer on supported Node 22, 24, or 26+ lines. `npm run build` reads `src/` and outputs plain HTML/CSS to `_site/`. Deployment happens automatically on push to `main` via GitHub Actions (`.github/workflows/deploy.yml`), which runs tests, builds, and FTP-deploys `_site/` to the hosting server. A separate CI workflow (`.github/workflows/ci.yml`) runs tests on all PRs and non-main pushes. A third workflow (`.github/workflows/security.yml`) runs gitleaks over the full history, blocks tracked `.env` files, rejects every known npm vulnerability, and verifies registry signatures and available provenance.
+This is an [Eleventy (11ty)](https://www.11ty.dev/) static site. The security candidate pins Eleventy 4.0.0-alpha.13; this is an official prerelease. The complete toolchain requires Node 22.22.2 or newer on Node 22, Node 24.15 or newer, or Node 26+. `npm run build` reads `src/` and outputs plain HTML/CSS to `_site/`. Deployment happens automatically on push to `main` via GitHub Actions (`.github/workflows/deploy.yml`), which runs tests, builds, and FTP-deploys `_site/` to the hosting server. A separate CI workflow (`.github/workflows/ci.yml`) runs tests on all PRs and non-main pushes. A third workflow (`.github/workflows/security.yml`) runs gitleaks over the full history, blocks tracked `.env` files, rejects every known npm vulnerability, and verifies registry signatures and available provenance.
 
 ### CSS pipeline
 
@@ -142,7 +142,7 @@ Two pages use Vue 3 CDN islands for client-side interactivity:
 - `src/projects.njk` — project category filter
 - `src/blog/index.njk` — blog tag filter
 
-Vue is loaded as an inline ES module import: `import { createApp } from 'https://cdn.jsdelivr.net/npm/vue@3.5.44/dist/vue.esm-browser.prod.js'`. The version is pinned to `3.5.44`; do not change it to a floating `vue@3` range. SRI cannot be attached to the static imports inside these inline module scripts; the version pin is the supply-chain guard. The exact Vue and Motion versions also appear in devDependencies so their complete package trees are audited. Tests enforce that CDN URLs match those audited versions. When upgrading, bump both Vue files and the manifest pin together, refresh the lockfile, and run `npm test`.
+Vue is loaded as an inline ES module import: `import { createApp } from 'https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.esm-browser.prod.js'`. The version is pinned to `3.5.47`; do not change it to a floating `vue@3` range. SRI cannot be attached to the static imports inside these inline module scripts; the version pin is the supply-chain guard. The exact Vue and Motion versions also appear in devDependencies so their complete package trees are audited. Tests enforce that CDN URLs match those audited versions. When upgrading, bump both Vue files and the manifest pin together, refresh the lockfile, and run `npm test`.
 
 ### Deploy concurrency
 
@@ -168,7 +168,7 @@ Tests use [Vitest](https://vitest.dev/) and cover five areas:
 
 ## Dependency audit policy
 
-The scoped `@11ty/recursive-copy` override installs official `minimatch@11.0.4` to fix GHSA-g3hv-75wg-m249 (versions below 11.0.1). The parent still requests minimatch 10. Remove the override once it supports a patched release. Minimatch 11 replaces its glob matching engine; `test/copy.test.js` checks nested copy filters, brace patterns, exclusions, and dotfiles, alongside the production build smoke tests. No advisory is exempted.
+Eleventy alpha.13 uses `@11ty/recursive-copy` 5.2, whose supported minimatch range resolves to a patched release without an override. `test/copy.test.js` checks nested copy filters, brace patterns, exclusions, and dotfiles alongside the production build smoke tests. No advisory is exempted.
 
 `security.yml` runs `npm run audit:ci`, which invokes unqualified `npm audit --json` over the complete dependency tree. The wrapper in `scripts/audit-dependencies.cjs` blocks every known vulnerability at every severity, including development dependencies. The former braces advisory exception is removed under the owner's zero-vulnerability requirement on 2026-10-07.
 
@@ -176,7 +176,7 @@ Malformed responses, unresolved dependency references, inconsistent unsuccessful
 
 The audit job retains the exact `npm audit (high+)` display name because the active main ruleset requires that status. The legacy label does not limit the audit: every severity still blocks. Check repository rulesets as well as classic branch protection before renaming required jobs.
 
-Eleventy 4 replaces the vulnerable Chokidar 3 and gray-matter chains with its maintained packages. The direct `gray-matter` dependency aliases `@11ty/gray-matter@2.1.0` to preserve existing imports while using js-yaml 4. Tailwind CLI pins an older Parcel watcher, so `overrides` selects official `@parcel/watcher@2.6.0`, which uses picomatch instead of micromatch/braces. Remove that override once Tailwind updates its own pin. Eleventy's prerelease status is a compatibility tradeoff and must remain visible in dependency review.
+Eleventy 4 replaces the vulnerable Chokidar 3 and gray-matter chains with maintained packages. The direct `gray-matter` dependency aliases `@11ty/gray-matter@3.0.0` to preserve existing imports. Tailwind CLI now selects official `@parcel/watcher@2.6.0` directly, so no override is needed. Eleventy's prerelease status is a compatibility tradeoff and must remain visible in dependency review.
 
 ## Blog post conventions
 
