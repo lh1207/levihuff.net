@@ -577,10 +577,11 @@ describe("build smoke test", () => {
     const html = readFileSync(resolve(siteDir, "about/index.html"), "utf8");
     const section = html.match(/<section id="quick-answers"[^>]*>([\s\S]*?)<\/section>/);
     expect(section).not.toBeNull();
-    const text = section[1].replace(/<[^>]*>/g, "").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeText = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
     for (const { question, answer } of require("../src/_data/answers.json")) {
-      expect(text).toContain(question);
-      expect(text).toContain(answer);
+      expect(section[1]).toContain(`>${escapeText(question)}</h3>`);
+      expect(section[1]).toContain(`>${escapeText(answer)}</p>`);
     }
     const profile = extractJsonLd(html).find((b) => b["@type"] === "ProfilePage");
     expect(profile, "no ProfilePage JSON-LD on about page").toBeTruthy();
