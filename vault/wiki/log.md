@@ -175,6 +175,6 @@ Fetched origin and fast-forwarded the working branch to main 049d9e8 before edit
 
 ## 2026-12-14 - Apollo 11 dependency refresh
 
-Updated PR #168's npm manifest and lockfile to the latest compatible direct and transitive releases, including Eleventy 4.0.0-alpha.13, Tailwind 4.3.5, Vitest 5.1.2, Motion 15.0.2, Vue 3.5.47, and npm-run-all2 9.1.0. Removed obsolete dependency overrides and updated setup-node to 7.2.0 at its immutable commit SHA. The Apollo article and its two visuals are unchanged.
+Updated PR #168's npm manifest and lockfile to the latest compatible direct and transitive releases, including Eleventy 4.0.0-alpha.13, Tailwind 4.3.5, Vitest 5.1.2, Motion 15.0.2, Vue 3.5.47, and npm-run-all2 9.1.0. Removed obsolete dependency overrides and updated setup-node to 7.2.0 at its immutable commit SHA. Registry-signature verification now retries transient network failures three times while retaining a fail-closed result. The Apollo article and its two visuals are unchanged.
 
 Validation: clean npm install, zero-finding audit, 181 verified registry signatures, 85 verified attestations, a valid dependency tree, and all 190 tests passed on Node 24.19.0 and the minimum supported Node 22.22.2.

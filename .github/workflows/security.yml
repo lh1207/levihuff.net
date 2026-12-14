@@ -43,4 +43,12 @@ jobs:
       - name: Audit all severities with no advisory exceptions
         run: npm run audit:ci
       - name: Verify registry signatures
-        run: npm audit signatures
+        run: |
+          for attempt in 1 2 3; do
+            npm audit signatures && exit 0
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Signature verification attempt $attempt failed; retrying in 5 seconds."
+            sleep 5
+          done
