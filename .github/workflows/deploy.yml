@@ -15,7 +15,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -32,6 +32,15 @@ jobs:
       - name: Build project
         run: npm run test && npm run build
 
+      - name: Retain versioned site build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.sha }}-${{ github.run_attempt }}
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload to FTP
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287  # v4.4.0
         with:
@@ -44,4 +53,17 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }} 
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+
+      - name: Smoke check production
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          {
+            echo '### Production smoke check'
+            echo '```text'
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          node scripts/smoke-deploy.cjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

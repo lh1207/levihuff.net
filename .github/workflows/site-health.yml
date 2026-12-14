@@ -1,0 +1,51 @@
+name: Site health
+
+on:
+  schedule:
+    - cron: '47 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-health-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/site-health.json
+          key: site-health-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: site-health-v1-${{ github.ref_name }}-
+      - name: Check live site and report new failures
+        id: probe
+        continue-on-error: true
+        run: |
+          state="$RUNNER_TEMP/site-health.json"
+          before=$(sha256sum "$state" 2>/dev/null || true)
+          status=0
+          node scripts/check-site-health.cjs "$state" || status=$?
+          if [ "$status" -ne 1 ] && [ "$(sha256sum "$state")" != "$before" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.probe.outputs.changed == 'true'
+        with:
+          path: ${{ runner.temp }}/site-health.json
+          key: site-health-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Surface probe failure in Actions
+        if: steps.probe.outcome == 'failure'
+        run: exit 1

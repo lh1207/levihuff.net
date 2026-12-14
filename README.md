@@ -123,8 +123,8 @@ levihuff.net/
 │
 └── .github/workflows/
     ├── ci.yml                  # Run tests on PRs and non-main pushes
-    ├── security.yml            # gitleaks, tracked-.env guard, all-severity audit, signatures
-    └── deploy.yml              # Test + build + FTP deploy on push to main
+    ├── security.yml            # Security scans and daily dependency verification
+    └── deploy.yml              # Test + build + FTP deploy + production smoke check
 ```
 
 ---
@@ -396,6 +396,35 @@ Always run `npm test` after any change. CI runs the full suite on every push and
 1. Install dependencies (`npm ci`)
 2. Run tests and build (`npm run test && npm run build`)
 3. FTP-upload `_site/` to the configured server directory
+4. Smoke-check six public pages and five assets over HTTPS. The check verifies each page's canonical URL and CSS Git hash, and retries for hosting or cache delays. Exhausted retries fail the workflow after upload. The Actions run summary lists each failed URL and its expected result.
+
+To run the same check locally, build and serve `_site/` (for example, `python3 -m http.server 3000 --bind 127.0.0.1 --directory _site`), then run:
+
+```bash
+node scripts/smoke-deploy.cjs http://127.0.0.1:3000 "$(git rev-parse --short HEAD)" 1
+```
+
+The optional final argument sets the number of attempts. Production uses five. The host-provided unknown-route 404 and the missing `/favicon.ico` are tracked separately from the deploy gate.
+
+The deploy workflow keeps each site build for 30 days. Artifact names include the full commit SHA and workflow attempt. Confirm Porkbun restore behavior before enabling rollback, especially removal of obsolete paths and synchronization of the FTP deployment state.
+
+### Browser, accessibility, and performance checks
+
+Install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium. Tests cover keyboard navigation, focus restoration, filters, reduced motion, static fallbacks, and axe checks on six routes. The browser suite uses the audited Vue package for the CDN module URL.
+
+For a manual screen-reader pass, check that the mobile menu announces its expanded state, focus enters and returns from the menu, filter changes announce result counts once, and the no-JavaScript navigation and listings remain discoverable. Record the browser and screen-reader versions and any unexpected announcement or focus change.
+
+After a production build, run `node scripts/check-resume.cjs` with Poppler's `pdftotext` installed to compare the built PDF against shared career data.
+
+The December 14 baseline was measured with Lighthouse 13.8.0 and Chromium 154 in three local mobile-mode runs per route. Home scored 94–100 at 372 KB, Projects 79–87 at 1,142 KB, and Blog 74–85 at 1,487 KB. Transfer totals were stable across the three samples. Projects and Blog used their static fallbacks because Chromium could not load the CDN module in that run environment. The build suite gates the stable uncompressed HTML, CSS, and WOFF2 sizes. Full-page budgets and timing gates require repeated measurements with working CDN access.
+
+### Site health monitoring
+
+On the default branch, `site-health.yml` checks HTTP uptime, DNS resolution, TLS trust and expiry, and outbound links daily at 13:47 UTC. It can also be dispatched manually. New confirmed failures fail the run and use GitHub Actions notifications. Repeated failures stay quiet while the cached state is available. Recoveries appear in the run log. An evicted cache resets deduplication. Outbound links require two HTTP 404 or 410 responses before alerting. Access blocks and transient errors count as unverified.
+
+To run the probe locally after a build, use `node scripts/check-site-health.cjs /tmp/levihuff-site-health.json`. The probe needs direct DNS and TLS and outbound HTTPS access. Monitoring and deploy smoke serve different purposes. The deploy smoke check also verifies the exact uploaded build using the CSS marker.
+
+Use the [answer engine benchmark](docs/answer-engine-benchmark.md) for repeatable fact and citation checks. The same document records the access needed for a Search Console indexing digest.
 
 A `concurrency` block queues concurrent `main` pushes rather than running them in parallel, preventing interleaved FTP uploads from corrupting the live host. Do not remove it.
 
@@ -404,12 +433,14 @@ A `concurrency` block queues concurrent `main` pushes rather than running them i
 1. Install dependencies (`npm ci`)
 2. Run tests (`npm test`)
 
-**Every push and PR** also triggers `.github/workflows/security.yml`:
+**Pushes, PRs, and manual dispatch** run all jobs in `.github/workflows/security.yml`:
 
 1. gitleaks secret scan over the full git history (config: `.gitleaks.toml`)
 2. Guard against any real `.env` file being tracked
 3. `npm run audit:ci` (fails on every known vulnerability, including development packages; no exceptions)
 4. `npm audit signatures` (verifies registry signatures and available provenance)
+
+The default branch also runs the dependency audit and signature job daily at 09:23 UTC. Its required check name remains `npm audit (high+)`.
 
 No manual deployment steps are required. Configure the four FTP secrets (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_SERVER_DIR`) in the GitHub repository settings under **Settings → Secrets and variables → Actions**.
 

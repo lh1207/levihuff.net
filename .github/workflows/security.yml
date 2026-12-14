@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   secret-scan:
+    if: github.event_name != 'schedule'
     name: gitleaks (secrets, full history)
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +25,7 @@ jobs:
           GITLEAKS_CONFIG: .gitleaks.toml
 
   env-guard:
+    if: github.event_name != 'schedule'
     name: no real .env tracked
     runs-on: ubuntu-latest
     steps:
