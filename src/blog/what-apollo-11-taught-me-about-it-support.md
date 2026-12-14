@@ -4,8 +4,13 @@ description: "What Apollo 11’s guidance computer and my Hyper-V lab taught me 
 date: 2026-12-14
 tags: [apollo-11, it-support, troubleshooting, systems-administration, active-directory]
 layout: post.njk
-thumbnail: /images/blog/ad-pxe-custom-winpe-windows-setup.png
+thumbnail: /images/blog/apollo-11-eagle-rendezvous.webp
 ---
+
+<figure>
+  <img src="/images/blog/apollo-11-eagle-rendezvous.webp" alt="The Eagle lunar module above the Moon, with Earth visible beyond the horizon" width="1440" height="900">
+  <figcaption>Michael Collins photographed Eagle from Columbia as the two spacecraft prepared to dock after the moonwalk. <a href="https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_44_6642.html">NASA photo AS11-44-6642</a>, cropped.</figcaption>
+</figure>
 
 When I first looked at the Apollo 11 source listing, I kept coming back to the fact that the program was woven into memory. I wanted to know how anyone got from a page of assembly to software they could trust during a landing. The more I read, the more I paid attention to the parts around the code: the radar interface, the crew’s checklist, and the people on the ground who had to decide what an alarm meant.
 
@@ -23,7 +28,17 @@ Each overflow triggered a software restart that resumed selected work using save
 
 The postflight analysis also describes a gap in testing. The software team simulated lost processor time, but its all-digital verification simulator did not model the radar interface producing these requests in that switch mode. That gives me two questions to bring to a lab. If something fails halfway through, what has to keep working? Have I tested the conditions that could actually cause it to fail?
 
+<figure>
+  <img src="/images/blog/apollo-11-it-support-layers.webp" alt="Windows support layers: employee, File Explorer, Windows services, and network and server. Apollo 11 layers: crew, DSKY, guidance computer, and rendezvous-radar interface." width="1200" height="792">
+  <figcaption>Two examples of tracing a symptom from the person who sees it to the software and hardware involved.</figcaption>
+</figure>
+
 ## I verify the workflow from the user’s seat
+
+<figure>
+  <img src="/images/blog/network-plus-ethernet-unsplash.jpg" alt="Ethernet cables plugged into rack-mounted network switches" width="1600" height="900">
+  <figcaption>Illustrative networking photo by <a href="https://unsplash.com/photos/a-close-up-of-a-network-with-wires-connected-to-it-dyUp7WPu5q4">Albert Stoynov on Unsplash</a>.</figcaption>
+</figure>
 
 In my personal Hyper-V lab, Windows Deployment Services (WDS) delivered a custom Windows Preinstallation Environment over PXE. Windows Setup then ran from a network share. A PXE response proved the client had reached one step in the boot process. I called the deployment complete after a Windows 11 client joined the domain, landed in the intended organizational unit, and accepted a normal domain-user sign-in. I documented the checks in my [Windows 11 PXE lab write-up](/blog/building-a-supported-windows-11-pxe-path/).
 
