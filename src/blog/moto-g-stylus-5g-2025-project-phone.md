@@ -33,7 +33,7 @@ The 128 GB configuration should be plenty for the operating system, apps, and te
 
 ## How the two-phone setup will work
 
-I want to be able to grab either phone on my way out and keep up with the same work calls and personal conversations. Google Voice is the number I give out for work. My iPhone's number is the registered forwarding destination, so incoming work calls can ring through the iPhone's Phone app. I'll also sign in to the same Google Voice account on both devices so I can call back, reply to work texts, and check voicemail from whichever phone I'm carrying. When I call or text from the Voice app, the other person sees my Google Voice number.
+I want to be able to leave either phone at home and take the other without worrying about missing a work call, a work text, or an iMessage. Google Voice is the number I give out for work. My iPhone's number is the registered forwarding destination, so incoming work calls can ring through the iPhone's Phone app. I'll also sign in to the same Google Voice account on both devices so I can call back, reply to work texts, and check voicemail from whichever phone I'm carrying. When I call or text from the Voice app, the other person sees my Google Voice number.
 
 On the Motorola, I'll enable incoming calls in Google Voice and set it to prefer Wi-Fi and mobile data. That lets the Motorola ring through the Voice app over its own connection, even if the iPhone is off. I'll test this once the Motorola arrives by taking a call on it with the iPhone powered down.
 
