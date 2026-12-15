@@ -22,7 +22,7 @@ sources:
 
 ## December 14 dependency refresh
 
-PR #168 updates every direct npm dependency to its latest compatible release, refreshes the complete lockfile, and updates `actions/setup-node` to 7.2.0. Eleventy alpha.13 and recursive-copy 5.2 remove the need for the former minimatch override; Tailwind CLI 4.3.5 now selects Parcel watcher 2.6 directly. The resolved tree uses patched minimatch and cross-spawn releases with no audit exception. npm-run-all2 9.1 raises the supported runtime floor to Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Registry-signature verification retries transient network failures up to three times and still fails closed if no attempt succeeds.
+PR #168 updates every direct npm dependency to its latest compatible release, refreshes the complete lockfile, and updates `actions/setup-node` to 7.2.0. Eleventy alpha.13 and recursive-copy 5.2 remove the need for the former minimatch override; Tailwind CLI 4.3.5 now selects Parcel watcher 2.6 directly. The resolved tree uses patched minimatch and cross-spawn releases with no audit exception. npm-run-all2 9.1 raises the supported runtime floor to Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Registry-signature verification permits at most three attempts for recognized transport failures. Definitive or unknown failures are not retried, and exhaustion remains blocking.
 
 ## November 2 dependency patch
 

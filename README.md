@@ -438,7 +438,7 @@ A `concurrency` block queues concurrent `main` pushes rather than running them i
 1. gitleaks secret scan over the full git history (config: `.gitleaks.toml`)
 2. Guard against any real `.env` file being tracked
 3. `npm run audit:ci` (fails on every known vulnerability, including development packages; no exceptions)
-4. `npm audit signatures` (verifies registry signatures and available provenance)
+4. `node scripts/verify-registry-signatures.cjs` (verifies registry signatures and available provenance; retries only recognized transient fetch failures)
 
 The default branch also runs the dependency audit and signature job daily at 09:23 UTC. Its required check name remains `npm audit (high+)`.
 

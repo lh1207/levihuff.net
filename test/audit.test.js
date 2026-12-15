@@ -7,6 +7,11 @@ import { tmpdir } from "node:os";
 
 const require = createRequire(import.meta.url);
 const { evaluateAudit } = require("../scripts/audit-dependencies.cjs");
+const {
+  diagnoseEndpoint,
+  isTransientFailure,
+  verifySignatures,
+} = require("../scripts/verify-registry-signatures.cjs");
 const auditScript = join(process.cwd(), "scripts", "audit-dependencies.cjs");
 
 const EXEMPT_URL = "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm";
@@ -228,5 +233,86 @@ describe("dependency audit coverage", () => {
       expect(readFileSync(join(process.cwd(), file), "utf8")).toContain(`npm/${name}@${version}/`);
       expect(lockfile.packages[`node_modules/${name}`].version).toBe(version);
     }
+  });
+});
+
+describe("registry signature verification", () => {
+  const fetchError = {
+    status: 1,
+    stdout: "",
+    stderr: "npm error code FETCH_ERROR\nnpm error invalid json response body at https://registry.npmjs.org/-/npm/v1/attestations/example@1.0.0",
+  };
+  const sink = () => ({ output: "", write(value) { this.output += value; } });
+
+  it.each([
+    "npm error code FETCH_ERROR\nnpm error invalid json response body",
+    "request failed with ECONNRESET",
+    "npm error ETIMEDOUT",
+    "cause: UND_ERR_HEADERS_TIMEOUT",
+  ])("recognizes a retryable transport failure: %s", (output) => {
+    expect(isTransientFailure(output)).toBe(true);
+  });
+
+  it.each([
+    "npm error code EEXPIREDSIGNATUREKEY",
+    "npm error code EINTEGRITY",
+    "npm error package has an invalid registry signature",
+  ])("does not retry a definitive verification failure: %s", (output) => {
+    expect(isTransientFailure(output)).toBe(false);
+  });
+
+  it("recovers when a transient malformed response is followed by success", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce(fetchError)
+      .mockResolvedValueOnce({ status: 0, stdout: "verified signatures\n", stderr: "" });
+    const wait = vi.fn().mockResolvedValue();
+    const diagnose = vi.fn().mockResolvedValue("status=200; content-type=application/json; json=valid.");
+
+    await verifySignatures({ run, wait, diagnose, stdout: sink(), stderr: sink() });
+
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledWith(5_000);
+    expect(diagnose).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails closed after transient retries are exhausted", async () => {
+    const run = vi.fn().mockResolvedValue(fetchError);
+    const wait = vi.fn().mockResolvedValue();
+
+    await expect(verifySignatures({
+      run, wait, diagnose: vi.fn().mockResolvedValue("json=invalid"), stdout: sink(), stderr: sink(),
+    })).rejects.toThrow("exhausted 3 attempts");
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(wait).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails immediately for definitive verification failures", async () => {
+    const run = vi.fn().mockResolvedValue({
+      status: 1, stdout: "", stderr: "npm error code EINTEGRITY\ninvalid registry signature",
+    });
+    const wait = vi.fn();
+    const diagnose = vi.fn();
+
+    await expect(verifySignatures({ run, wait, diagnose, stdout: sink(), stderr: sink() }))
+      .rejects.toThrow("definitive or unrecognized");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(wait).not.toHaveBeenCalled();
+    expect(diagnose).not.toHaveBeenCalled();
+  });
+
+  it("reports safe response metadata and JSON parsing without logging the body", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response("OK", {
+      status: 200,
+      headers: { "content-type": "text/plain", "set-cookie": "secret=value" },
+    }));
+    const result = await diagnoseEndpoint(
+      new URL("https://registry.npmjs.org/-/npm/v1/attestations/example@1.0.0"), fetchImpl,
+    );
+
+    expect(result).toContain("status=200");
+    expect(result).toContain('content-type="text/plain"');
+    expect(result).toContain("bytes=2");
+    expect(result).toContain("json=invalid");
+    expect(result).not.toContain("secret=value");
   });
 });
