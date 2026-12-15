@@ -3,6 +3,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { url: canonicalOrigin } = require('../src/_data/site.json');
 
 const pagePaths = ['/', '/about/', '/projects/', '/blog/', '/infrastructure/', '/contact/'];
+const retryDelays = [5000, 15000, 30000, 45000, 60000];
 
 function linkTargets(html, rel) {
   // Inspect the quoted link attributes emitted by the site's base layout.
@@ -37,7 +38,8 @@ async function check(origin, { path, type, expected, inspect }) {
 }
 
 async function main() {
-  const [base = canonicalOrigin, markerArg, attemptsArg = '5'] = process.argv.slice(2);
+  const maxAttempts = retryDelays.length + 1;
+  const [base = canonicalOrigin, markerArg, attemptsArg = String(maxAttempts)] = process.argv.slice(2);
   const origin = new URL(base);
   if (!['http:', 'https:'].includes(origin.protocol) || origin.href !== `${origin.origin}/`) {
     throw new Error('Base URL must be an HTTP(S) origin');
@@ -45,8 +47,8 @@ async function main() {
   const marker = markerArg ?? execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
   if (!/^(?:[a-f0-9]{7,40}|dev)$/.test(marker)) throw new Error('Expected a Git hash or dev marker');
   const attempts = Number(attemptsArg);
-  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 5) {
-    throw new Error('Attempts must be an integer between 1 and 5');
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > maxAttempts) {
+    throw new Error(`Attempts must be an integer between 1 and ${maxAttempts}`);
   }
 
   const cssPath = `/css/styles.css?v=${marker}`;
@@ -90,7 +92,7 @@ async function main() {
     }
     console.error(`Smoke check attempt ${attempt}/${attempts} failed:`);
     for (const { url, failure } of failures) console.error(`- ${url.href}: ${failure}`);
-    if (attempt < attempts) await delay(5000 * attempt);
+    if (attempt < attempts) await delay(retryDelays[attempt - 1]);
   }
   process.exitCode = 1;
 }

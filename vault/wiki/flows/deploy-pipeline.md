@@ -27,6 +27,8 @@ Push to `main`. Handled by `.github/workflows/deploy.yml`.
 5. FTP-deploy `_site/` to the Porkbun-hosted live server.
 6. Verify the six main routes on `levihuff.net` and the five deployed assets. Each route must publish its canonical URL and the built commit's CSS query hash.
 
+The smoke check allows up to six attempts with increasing waits for production to serve the new release after FTP upload. All probes continue to use the usual public URLs and require the expected release marker. See [issue #170](https://github.com/lh1207/levihuff.net/issues/170).
+
 A separate `ci.yml` workflow runs the test suite on all PRs and non-`main` pushes. On pushes, pull requests, and manual dispatch, `security.yml` runs Gitleaks over full history, blocks tracked `.env` files, audits every dependency advisory severity, and verifies registry signatures and available provenance. The 09:23 UTC daily schedule runs the dependency job only. Audit execution and report errors fail closed. Signature verification retries only recognized transport failures; definitive and unknown failures block immediately. A transient public npm endpoint failure records only safe response metadata (status, content type, byte count, and JSON validity), never response bodies or headers. See [[Tech Stack]].
 
 `site-health.yml` runs daily at 13:47 UTC. It probes DNS, TLS, uptime, and links found in rendered pages. GitHub Actions failures surface newly confirmed problems and cached state suppresses duplicate alerts. The cache can expire or be evicted.
