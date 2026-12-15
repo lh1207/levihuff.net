@@ -33,9 +33,11 @@ The 128 GB configuration should be plenty for the operating system, apps, and te
 
 ## How the two-phone setup will work
 
-This is a dual-phone plan, not a hard switch away from the iPhone. My iPhone 15 will remain in the mix while the Motorola takes on Android development, stylus work, customization, and the parts of daily use that benefit from a more open platform.
+I want to be able to grab either phone on my way out and keep up with the same work calls and personal conversations. Google Voice is the number I give out for work. My iPhone's number is the registered forwarding destination, so incoming work calls can ring through the iPhone's Phone app. I'll also sign in to the same Google Voice account on both devices so I can call back, reply to work texts, and check voicemail from whichever phone I'm carrying. When I call or text from the Voice app, the other person sees my Google Voice number.
 
-I also plan to use OpenBubbles as part of the cross-device messaging setup. Google Voice will remain my public number for professional calls and messages, while my iPhone's number is the registered forwarding destination for that Google Voice account. Professional calls come through Google Voice and forward to the iPhone. The Motorola adds a second device without changing that established routing or publishing either phone's carrier number. The mobile carrier remains a private implementation detail rather than part of my professional identity.
+On the Motorola, I'll enable incoming calls in Google Voice and set it to prefer Wi-Fi and mobile data. That lets the Motorola ring through the Voice app over its own connection, even if the iPhone is off. I'll test this once the Motorola arrives by taking a call on it with the iPhone powered down.
+
+For personal iMessage, I'll use Messages on the iPhone and plan to use OpenBubbles on the Motorola with my already registered iPhone number. That gives me a way to keep up with iMessage from either phone once the setup is working. Regular SMS sent directly to my iPhone number still follows its own delivery path.
 
 ## Why Motorola won
 
