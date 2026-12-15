@@ -49,6 +49,8 @@ Motorola offered the most interesting balance of practical hardware and experime
 
 Carrier-branded phones can be excellent values, but the branding matters even after a device is network-unlocked. A phone may accept another carrier's SIM while still being ineligible for an official bootloader unlock. Model variants, carrier policy, and Motorola's eligibility service can all affect the answer.
 
+Metro was still a welcome label on this project phone because its Motorola variants are comparatively friendly to official bootloader unlocking. That made it more appealing than carrier editions with blanket restrictions, but it is not a promise that every Metro device qualifies.
+
 That means I am treating bootloader access as a question to test, not a feature I have already secured. I also will not attempt any modification until I confirm the exact model, current software, network-unlock status, and Motorola eligibility on the physical device.
 
 ## My arrival-day checklist
