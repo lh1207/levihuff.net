@@ -35,7 +35,7 @@ The 128 GB configuration should be plenty for the operating system, apps, and te
 
 This is a dual-phone plan, not a hard switch away from the iPhone. My iPhone 15 will remain in the mix while the Motorola takes on Android development, stylus work, customization, and the parts of daily use that benefit from a more open platform.
 
-I also plan to use OpenBubbles as part of the cross-device messaging setup. My established Google Voice number will remain the public number for professional calls and messages, with my professional lines forwarding into that account. That gives the two phones one consistent professional contact point without publishing or depending on either device's underlying carrier number. The mobile carrier remains a private implementation detail rather than part of my professional identity.
+I also plan to use OpenBubbles as part of the cross-device messaging setup. Google Voice will remain my public number for professional calls and messages, while my iPhone's number is the registered forwarding destination for that Google Voice account. Professional calls come through Google Voice and forward to the iPhone. The Motorola adds a second device without changing that established routing or publishing either phone's carrier number. The mobile carrier remains a private implementation detail rather than part of my professional identity.
 
 ## Why Motorola won
 
