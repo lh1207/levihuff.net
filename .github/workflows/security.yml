@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   secret-scan:
+    if: github.event_name != 'schedule'
     name: gitleaks (secrets, full history)
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +25,7 @@ jobs:
           GITLEAKS_CONFIG: .gitleaks.toml
 
   env-guard:
+    if: github.event_name != 'schedule'
     name: no real .env tracked
     runs-on: ubuntu-latest
     steps:
@@ -43,12 +47,4 @@ jobs:
       - name: Audit all severities with no advisory exceptions
         run: npm run audit:ci
       - name: Verify registry signatures
-        run: |
-          for attempt in 1 2 3; do
-            npm audit signatures && exit 0
-            if [ "$attempt" -eq 3 ]; then
-              exit 1
-            fi
-            echo "Signature verification attempt $attempt failed; retrying in 5 seconds."
-            sleep 5
-          done
+        run: node scripts/verify-registry-signatures.cjs

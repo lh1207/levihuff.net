@@ -172,7 +172,7 @@ Eleventy alpha.13 uses `@11ty/recursive-copy` 5.2, whose supported minimatch ran
 
 `security.yml` runs `npm run audit:ci`, which invokes unqualified `npm audit --json` over the complete dependency tree. The wrapper in `scripts/audit-dependencies.cjs` blocks every known vulnerability at every severity, including development dependencies. The former braces advisory exception is removed under the owner's zero-vulnerability requirement on 2026-10-07.
 
-Malformed responses, unresolved dependency references, inconsistent unsuccessful exits, and audit execution errors fail closed. There are no advisory exceptions, blanket exclusions, or `continue-on-error` steps. Registry signatures and available provenance are verified with `npm audit signatures`.
+Malformed responses, unresolved dependency references, inconsistent unsuccessful exits, and audit execution errors fail closed. There are no advisory exceptions, blanket exclusions, or `continue-on-error` steps. `scripts/verify-registry-signatures.cjs` verifies registry signatures and available provenance with `npm audit signatures`. It retries only recognized transport failures, fails immediately for definitive or unknown failures, and reports status, content type, byte count, and JSON validity for public npm registry endpoints without logging response bodies or headers.
 
 The audit job retains the exact `npm audit (high+)` display name because the active main ruleset requires that status. The legacy label does not limit the audit: every severity still blocks. Check repository rulesets as well as classic branch protection before renaming required jobs.
 

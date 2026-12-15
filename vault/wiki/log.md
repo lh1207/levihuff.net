@@ -12,6 +12,10 @@ sources: []
 
 # Wiki Log
 
+## 2026-12-15 - Hardened registry-signature retries
+
+Investigated PR #169's intermittent `npm audit signatures` failure. The failed push job and passing pull-request job used the same commit, Node 26.13.1, npm 11.20.0, runner image, and npm cache key; they differed by Azure region (`eastus2` failed with a non-JSON `OK` attestation response while `eastus` passed). A later AWS `us-west-2` rerun also passed. Replaced the blanket retry with a fail-closed verifier that retries only recognized transport errors, immediately blocks definitive or unknown verification failures, and emits safe public-registry response metadata without bodies or headers. Added regressions for recovery, exhaustion, definitive failure, and malformed diagnostics. Merge and deployment remain with the owner.
+
 ## 2026-10-15 - Support career cleanup PR
 
 - [[Support Career Cleanup PR]] records the isolated branch and reconciliation with main at `195efec`.
