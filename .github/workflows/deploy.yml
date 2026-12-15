@@ -56,7 +56,7 @@ jobs:
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
 
       - name: Smoke check production
-        timeout-minutes: 3
+        timeout-minutes: 5
         shell: bash
         run: |
           {

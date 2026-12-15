@@ -267,12 +267,16 @@ describe("registry signature verification", () => {
       .mockResolvedValueOnce({ status: 0, stdout: "verified signatures\n", stderr: "" });
     const wait = vi.fn().mockResolvedValue();
     const diagnose = vi.fn().mockResolvedValue("status=200; content-type=application/json; json=valid.");
+    const stderr = sink();
 
-    await verifySignatures({ run, wait, diagnose, stdout: sink(), stderr: sink() });
+    await verifySignatures({ run, wait, diagnose, stdout: sink(), stderr });
 
     expect(run).toHaveBeenCalledTimes(2);
-    expect(wait).toHaveBeenCalledWith(5_000);
+    expect(run).toHaveBeenNthCalledWith(1, { preferOnline: false });
+    expect(run).toHaveBeenNthCalledWith(2, { preferOnline: true });
+    expect(wait).toHaveBeenCalledWith(10_000);
     expect(diagnose).toHaveBeenCalledTimes(1);
+    expect(stderr.output).not.toContain("npm error invalid json response body");
   });
 
   it("fails closed after transient retries are exhausted", async () => {
@@ -281,9 +285,9 @@ describe("registry signature verification", () => {
 
     await expect(verifySignatures({
       run, wait, diagnose: vi.fn().mockResolvedValue("json=invalid"), stdout: sink(), stderr: sink(),
-    })).rejects.toThrow("exhausted 3 attempts");
-    expect(run).toHaveBeenCalledTimes(3);
-    expect(wait).toHaveBeenCalledTimes(2);
+    })).rejects.toThrow("exhausted 4 attempts");
+    expect(run).toHaveBeenCalledTimes(4);
+    expect(wait.mock.calls).toEqual([[10_000], [30_000], [60_000]]);
   });
 
   it("fails immediately for definitive verification failures", async () => {
@@ -301,7 +305,7 @@ describe("registry signature verification", () => {
   });
 
   it("reports safe response metadata and JSON parsing without logging the body", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(new Response("OK", {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response("private response text", {
       status: 200,
       headers: { "content-type": "text/plain", "set-cookie": "secret=value" },
     }));
@@ -311,8 +315,9 @@ describe("registry signature verification", () => {
 
     expect(result).toContain("status=200");
     expect(result).toContain('content-type="text/plain"');
-    expect(result).toContain("bytes=2");
+    expect(result).toContain("bytes=21");
     expect(result).toContain("json=invalid");
+    expect(result).not.toContain("private response text");
     expect(result).not.toContain("secret=value");
   });
 });

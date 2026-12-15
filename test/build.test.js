@@ -45,11 +45,19 @@ describe("build smoke test", () => {
       ".xml": "text/xml", ".txt": "text/plain",
     };
     let omitPdf = false;
+    let staleHomeOnce = false;
+    const marker = execSync("git rev-parse --short HEAD", { cwd: root, encoding: "utf8" }).trim();
     const server = createServer((request, response) => {
       const pathname = new URL(request.url, "http://localhost").pathname;
       const file = resolve(siteDir, `.${pathname}${pathname.endsWith("/") ? "index.html" : ""}`);
       if ((omitPdf && pathname.endsWith(".pdf")) || !existsSync(file)) {
         response.writeHead(404).end();
+        return;
+      }
+      if (pathname === "/" && staleHomeOnce) {
+        staleHomeOnce = false;
+        const stale = readFileSync(file, "utf8").replace(`styles.css?v=${marker}`, "styles.css?v=0000000");
+        response.writeHead(200, { "Content-Type": types[".html"] }).end(stale);
         return;
       }
       response.writeHead(200, { "Content-Type": types[extname(file)] }).end(readFileSync(file));
@@ -58,10 +66,14 @@ describe("build smoke test", () => {
     await once(server, "listening");
     try {
       const url = `http://127.0.0.1:${server.address().port}`;
-      const marker = execSync("git rev-parse --short HEAD", { cwd: root, encoding: "utf8" }).trim();
-      const smoke = (expected) => promisify(execFile)(process.execPath,
-        [resolve(root, "scripts/smoke-deploy.cjs"), url, expected, "1"], { cwd: root });
+      const smoke = (expected, attempts = "1") => promisify(execFile)(process.execPath,
+        [resolve(root, "scripts/smoke-deploy.cjs"), url, expected, attempts], { cwd: root });
       expect((await smoke(marker)).stdout).toContain("passed for all 11 URLs");
+
+      staleHomeOnce = true;
+      const recovered = await smoke(marker, "2");
+      expect(recovered.stderr).toContain("styles.css?v=0000000");
+      expect(recovered.stdout).toContain("passed for all 11 URLs");
 
       omitPdf = true;
       const stale = marker === "deadbee" ? "feedcab" : "deadbee";
@@ -72,7 +84,7 @@ describe("build smoke test", () => {
     } finally {
       await new Promise((done) => server.close(done));
     }
-  });
+  }, 15_000);
 
   it("keeps representative HTML, shared CSS, and fonts within byte budgets", () => {
     const limits = {
