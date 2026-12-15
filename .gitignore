@@ -1,5 +1,7 @@
 node_modules/
 _site/
+test-results/
+playwright-report/
 .DS_Store
 
 # Secrets / local env — keep real secrets out of git

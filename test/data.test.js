@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const projects = require("../src/_data/projects.json");
 const experience = require("../src/_data/experience.json");
 const skills = require("../src/_data/skills.json");
+const tools = require("../src/_data/tools.json");
 const navigation = require("../src/_data/navigation.json");
 const site = require("../src/_data/site.json");
 const answers = require("../src/_data/answers.json");
@@ -285,6 +286,28 @@ describe("skills.json", () => {
   });
 });
 
+describe("tools.json", () => {
+  it("is a non-empty array", () => {
+    expect(Array.isArray(tools)).toBe(true);
+    expect(tools.length).toBeGreaterThan(0);
+  });
+
+  it("every tool has non-empty name and category strings", () => {
+    for (const tool of tools) {
+      for (const field of ["name", "category"]) {
+        expect(typeof tool[field], `${field} on "${tool.name}"`).toBe("string");
+        expect(tool[field].trim(), `${field} on "${tool.name}"`).not.toBe("");
+      }
+    }
+  });
+
+  it("every category is uppercase", () => {
+    for (const tool of tools) {
+      expect(tool.category, `category on "${tool.name}"`).toBe(tool.category.toUpperCase());
+    }
+  });
+});
+
 describe("navigation.json", () => {
   it("is a non-empty array", () => {
     expect(Array.isArray(navigation)).toBe(true);
@@ -366,4 +389,24 @@ describe("answers.json", () => {
     }
     expect(questions.size).toBe(answers.length);
   });
+});
+
+
+describe("Infrastructure diagrams", () => {
+  const entries = require("../src/_data/infra.js");
+  for (const entry of entries.filter(e => e.diagram)) {
+    it(`${entry.slug} has accessible, local diagram metadata`, () => {
+      const d = entry.diagram;
+      expect(d.src).toMatch(/^\/images\/infrastructure\/[a-z-]+\.svg$/);
+      expect(d.alt.length).toBeGreaterThan(40);
+      expect(d.caption.length).toBeGreaterThan(40);
+      expect(d.width).toBeGreaterThan(0);
+      expect(d.height).toBeGreaterThan(0);
+      expect(d.sources.length).toBeGreaterThan(0);
+      for (const source of d.sources) {
+        expect(source.label.length).toBeGreaterThan(0);
+        expect(source.url).toMatch(/^https:\/\/github.com\//);
+      }
+    });
+  }
 });

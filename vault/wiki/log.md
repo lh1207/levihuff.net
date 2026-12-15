@@ -12,6 +12,10 @@ sources: []
 
 # Wiki Log
 
+## 2026-12-15 - Hardened registry-signature retries
+
+Investigated PR #169's intermittent `npm audit signatures` failure. The failed push job and passing pull-request job used the same commit, Node 26.13.1, npm 11.20.0, runner image, and npm cache key; they differed by Azure region (`eastus2` failed with a non-JSON `OK` attestation response while `eastus` passed). A later AWS `us-west-2` rerun also passed. Replaced the blanket retry with a fail-closed verifier that retries only recognized transport errors, immediately blocks definitive or unknown verification failures, and emits safe public-registry response metadata without bodies or headers. Added regressions for recovery, exhaustion, definitive failure, and malformed diagnostics. Merge and deployment remain with the owner.
+
 ## 2026-10-15 - Support career cleanup PR
 
 - [[Support Career Cleanup PR]] records the isolated branch and reconciliation with main at `195efec`.
@@ -164,3 +168,17 @@ Created:
 MCP: skipped for now (Claude Code already has direct filesystem access to `vault/` in this repo; no separate MCP server needed for this workflow).
 
 Content for modules/decisions/dependencies/flows was seeded from the parent repo's own `CLAUDE.md` architecture documentation plus direct file reads (`package.json`, `eleventy.config.cjs`, `.gitignore`), not from a `.raw/` source dump - there was no external source to ingest, this is first-party documentation of the live codebase.
+
+- 2026-11-02: Added dated infrastructure SVG diagrams and optional figure metadata. Homelab migration topology corrected against source records; planned Windows roles remain labeled. No merge or deployment.
+
+# 2026-11-02 dependency patch
+
+Fetched origin and fast-forwarded the working branch to main 049d9e8 before edits. Scoped recursive-copy's minimatch dependency to official patched 11.0.4; retained every-severity audit enforcement. Clean install, all 179 tests (including a new copy-filter integration test and production build), and the zero-finding audit pass. See [[Tech Stack]].
+
+---
+
+## 2026-12-14 - Apollo 11 dependency refresh
+
+Updated PR #168's npm manifest and lockfile to the latest compatible direct and transitive releases, including Eleventy 4.0.0-alpha.13, Tailwind 4.3.5, Vitest 5.1.2, Motion 15.0.2, Vue 3.5.47, and npm-run-all2 9.1.0. Removed obsolete dependency overrides and updated setup-node to 7.2.0 at its immutable commit SHA. Registry-signature verification now retries transient network failures three times while retaining a fail-closed result. The Apollo article and its two visuals are unchanged.
+
+Validation: clean npm install, zero-finding audit, 181 verified registry signatures, 85 verified attestations, a valid dependency tree, and all 190 tests passed on Node 24.19.0 and the minimum supported Node 22.22.2.

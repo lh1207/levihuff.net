@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Personal portfolio website of Levi Huff",
   "engines": {
-    "node": "^22.15.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "start": "npm run build && run-p dev:11ty dev:css",
@@ -15,25 +15,25 @@
     "watch:css": "tailwindcss -i ./src/_includes/css/tailwind.css -o ./_site/css/styles.css --watch",
     "audit:ci": "node scripts/audit-dependencies.cjs",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@11ty/eleventy": "4.0.0-alpha.10"
+    "@11ty/eleventy": "4.0.0-alpha.13"
   },
   "devDependencies": {
     "@11ty/eleventy-plugin-rss": "^3.1.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
-    "@tailwindcss/cli": "^4.3.3",
-    "gray-matter": "npm:@11ty/gray-matter@2.1.0",
-    "markdown-it": "^15.0.1",
-    "markdown-it-anchor": "^10.0.0",
-    "motion": "10.18.0",
-    "npm-run-all2": "^9.0.3",
-    "tailwindcss": "^4.3.3",
-    "vitest": "^5.0.3",
-    "vue": "3.5.43"
-  },
-  "overrides": {
-    "@parcel/watcher": "2.6.0"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "gray-matter": "npm:@11ty/gray-matter@3.0.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.1.0",
+    "motion": "15.0.2",
+    "npm-run-all2": "^9.1.0",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2",
+    "vue": "3.5.47"
   }
 }

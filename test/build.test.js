@@ -1,13 +1,17 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { execSync } from "child_process";
-import { existsSync, readFileSync, readdirSync } from "fs";
+import { execFile, execSync } from "child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
-import { basename, dirname, resolve } from "path";
+import { basename, dirname, extname, resolve } from "path";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { promisify } from "node:util";
 import { imageDimensions } from "../src/filters.js";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
 const site = require("../src/_data/site.json");
+const career = require("../src/_data/career.json");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -28,8 +32,106 @@ function findHtmlFiles(dir) {
 
 describe("build smoke test", () => {
   beforeAll(() => {
-    execSync("npm run build", { cwd: root, stdio: "pipe" });
+    execSync("npm run build", {
+      cwd: root,
+      stdio: "pipe",
+      env: { ...process.env, TZ: "America/New_York" },
+    });
   }, 120_000);
+
+  it("reports stale pages and missing assets as deployment smoke failures", async () => {
+    const types = {
+      ".html": "text/html", ".css": "text/css", ".pdf": "application/pdf",
+      ".xml": "text/xml", ".txt": "text/plain",
+    };
+    let omitPdf = false;
+    let staleHomeOnce = false;
+    const marker = execSync("git rev-parse --short HEAD", { cwd: root, encoding: "utf8" }).trim();
+    const server = createServer((request, response) => {
+      const pathname = new URL(request.url, "http://localhost").pathname;
+      const file = resolve(siteDir, `.${pathname}${pathname.endsWith("/") ? "index.html" : ""}`);
+      if ((omitPdf && pathname.endsWith(".pdf")) || !existsSync(file)) {
+        response.writeHead(404).end();
+        return;
+      }
+      if (pathname === "/" && staleHomeOnce) {
+        staleHomeOnce = false;
+        const stale = readFileSync(file, "utf8").replace(`styles.css?v=${marker}`, "styles.css?v=0000000");
+        response.writeHead(200, { "Content-Type": types[".html"] }).end(stale);
+        return;
+      }
+      response.writeHead(200, { "Content-Type": types[extname(file)] }).end(readFileSync(file));
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      const url = `http://127.0.0.1:${server.address().port}`;
+      const smoke = (expected, attempts = "1") => promisify(execFile)(process.execPath,
+        [resolve(root, "scripts/smoke-deploy.cjs"), url, expected, attempts], { cwd: root });
+      expect((await smoke(marker)).stdout).toContain("passed for all 11 URLs");
+
+      staleHomeOnce = true;
+      const recovered = await smoke(marker, "2");
+      expect(recovered.stderr).toContain("styles.css?v=0000000");
+      expect(recovered.stdout).toContain("passed for all 11 URLs");
+
+      omitPdf = true;
+      const stale = marker === "deadbee" ? "feedcab" : "deadbee";
+      await expect(smoke(stale)).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringMatching(new RegExp(`/about/.*expected.*v=${stale}[\\s\\S]*Resume\\.pdf.*received HTTP 404`)),
+      });
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
+  }, 15_000);
+
+  it("keeps representative HTML, shared CSS, and fonts within byte budgets", () => {
+    const limits = {
+      "index.html": 40_000,
+      "projects/index.html": 55_000,
+      "blog/index.html": 135_000,
+      "css/styles.css": 35_000,
+    };
+    for (const [path, limit] of Object.entries(limits)) {
+      expect(statSync(resolve(siteDir, path)).size, path).toBeLessThanOrEqual(limit);
+    }
+    const fonts = resolve(siteDir, "fonts");
+    const fontBytes = readdirSync(fonts).filter((name) => name.endsWith(".woff2"))
+      .reduce((total, name) => total + statSync(resolve(fonts, name)).size, 0);
+    expect(fontBytes, "total WOFF2 bytes").toBeLessThanOrEqual(250_000);
+  });
+
+  it("renders accessible infrastructure diagrams and copies their SVG assets", () => {
+    for (const entry of require("../src/_data/infra.js").filter(e => e.diagram)) {
+      const d = entry.diagram;
+      const svg = readFileSync(resolve(siteDir, d.src.slice(1)), "utf8");
+      expect(svg).toContain("<title");
+      expect(svg).toContain("<desc");
+      expect(svg).toContain(`viewBox="0 0 ${d.width} ${d.height}"`);
+      const html = readFileSync(resolve(siteDir, "infrastructure", entry.slug, "index.html"), "utf8");
+      expect(html).toContain(`src="${d.src}"`);
+      expect(html).toContain(`alt="${d.alt}"`);
+      expect(html).toContain(`href="${d.src}"`);
+      expect(html).toContain(d.caption);
+      for (const source of d.sources) expect(html).toContain(source.url);
+    }
+  });
+
+  it("keeps visible post dates consistent with their machine-readable UTC dates", () => {
+    const posts = readdirSync(resolve(siteDir, "blog"), { withFileTypes: true })
+      .filter(entry => entry.isDirectory());
+    expect(posts.length).toBeGreaterThan(0);
+    for (const post of posts) {
+      const html = readFileSync(resolve(siteDir, "blog", post.name, "index.html"), "utf8");
+      const time = html.match(/<time\b[^>]*datetime="([^"]+)"[^>]*>([^<]+)<\/time>/);
+      expect(time, post.name).not.toBeNull();
+      const expected = new Date(time[1]).toLocaleDateString("en-US", {
+        year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+      });
+      expect(time[2].trim(), post.name).toBe(expected);
+    }
+  });
 
   it("produces _site/index.html", () => {
     expect(existsSync(resolve(root, "_site/index.html"))).toBe(true);
@@ -48,6 +150,8 @@ describe("build smoke test", () => {
     expect(existsSync(path)).toBe(true);
     const guide = readFileSync(path, "utf8");
     expect(guide).toContain("# Levi Huff");
+    expect(guide).toContain(site.description);
+    expect(guide).toContain(`${site.url}/files/Levi_Huff_Resume.pdf`);
     expect(guide).toContain("https://levihuff.net/about/");
     expect(guide).toContain("https://levihuff.net/infrastructure/");
     expect(guide).toContain("https://levihuff.net/blog/");
@@ -121,6 +225,9 @@ describe("build smoke test", () => {
   // Passthrough artifact checks — if these fail, a passthroughCopy was removed
   it("_site/robots.txt is present (passthrough)", () => {
     expect(existsSync(resolve(siteDir, "robots.txt"))).toBe(true);
+    const robots = readFileSync(resolve(siteDir, "robots.txt"), "utf8");
+    expect(robots).toContain(`Sitemap: ${site.url}/sitemap.xml`);
+    expect(robots).not.toMatch(/^Disallow:\s*\/\s*$/im);
   });
 
   it("_site/_headers is present (passthrough)", () => {
@@ -449,7 +556,7 @@ describe("build smoke test", () => {
     expect(person, "no Person JSON-LD on homepage").toBeTruthy();
     expect(Array.isArray(person.knowsAbout)).toBe(true);
     expect(person.knowsAbout.length).toBeGreaterThan(0);
-    expect(person.knowsAbout).toContain("Active Directory");
+    expect(person.knowsAbout).toEqual(career.knowsAbout);
     expect(person.sameAs).toEqual([site.social.github, site.social.linkedin]);
     expect(person).not.toHaveProperty("hasCredential");
     expect(person).not.toHaveProperty("jobTitle");
@@ -461,9 +568,9 @@ describe("build smoke test", () => {
       expect(html).not.toMatch(/CCNA|Cisco Certified|CompTIA A\+|CompTIA ITF\+|1,200\+|180\+|40%|90%|98%|51%/i);
     }
     const home = readFileSync(resolve(siteDir, "index.html"), "utf8");
-    expect(home).toContain("Currently studying for CompTIA Network+");
-    expect(home).toContain("Kroger");
-    expect(home).toContain("Bachelor of Science in Information Technology");
+    for (const fact of [career.summary, career.degree, career.institution, career.study]) {
+      expect(home).toContain(fact);
+    }
   });
 
   it("retired infrastructure routes redirect to existing pages and anchors", () => {
@@ -480,9 +587,14 @@ describe("build smoke test", () => {
 
   it("about page has visible direct answers and ProfilePage JSON-LD", () => {
     const html = readFileSync(resolve(siteDir, "about/index.html"), "utf8");
-    expect(html).toContain('id="quick-answers"');
-    expect(html).toContain("Who is Levi Huff?");
-    expect(html).toContain("What IT support skills does Levi Huff have?");
+    const section = html.match(/<section id="quick-answers"[^>]*>([\s\S]*?)<\/section>/);
+    expect(section).not.toBeNull();
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeText = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
+    for (const { question, answer } of require("../src/_data/answers.json")) {
+      expect(section[1]).toContain(`>${escapeText(question)}</h3>`);
+      expect(section[1]).toContain(`>${escapeText(answer)}</p>`);
+    }
     const profile = extractJsonLd(html).find((b) => b["@type"] === "ProfilePage");
     expect(profile, "no ProfilePage JSON-LD on about page").toBeTruthy();
     expect(profile.mainEntity["@id"]).toBe("https://levihuff.net/about/#person");
@@ -575,19 +687,27 @@ describe("build smoke test", () => {
 
   it("every sitemap URL resolves to a built, indexable page", () => {
     const sitemap = readFileSync(resolve(siteDir, "sitemap.xml"), "utf8");
-    const urls = [...sitemap.matchAll(/<loc>https:\/\/levihuff\.net(\/[^<]*)<\/loc>/g)].map(
-      (m) => m[1]
-    );
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
     expect(urls.length).toBeGreaterThan(0);
+    expect(new Set(urls).size).toBe(urls.length);
     const problems = [];
     for (const url of urls) {
-      const file = resolve(siteDir, url.replace(/^\//, ""), "index.html");
+      if (!url.startsWith(`${site.url}/`)) {
+        problems.push(`${url}: outside the canonical site`);
+        continue;
+      }
+      const file = resolve(siteDir, url.slice(site.url.length + 1), "index.html");
       if (!existsSync(file)) {
         problems.push(`${url}: no built page`);
         continue;
       }
-      if (isNoindexed(readFileSync(file, "utf8"))) {
+      const html = readFileSync(file, "utf8");
+      if (isNoindexed(html)) {
         problems.push(`${url}: noindexed page listed in sitemap`);
+      }
+      if (!html.includes(`<link rel="canonical" href="${url}">`) ||
+          !html.includes(`<meta property="og:url" content="${url}">`)) {
+        problems.push(`${url}: canonical or Open Graph URL disagrees with sitemap`);
       }
     }
     expect(problems, `Sitemap problems:\n${problems.join("\n")}`).toHaveLength(0);
