@@ -3,6 +3,7 @@ import { createRequire } from "module";
 import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
+import { execFileSync } from "child_process";
 
 const require = createRequire(import.meta.url);
 const projects = require("../src/_data/projects.json");
@@ -13,6 +14,30 @@ const site = require("../src/_data/site.json");
 const answers = require("../src/_data/answers.json");
 const infra = require("../src/_data/infra.js");
 const career = require("../src/_data/career.json");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+describe("analytics.js", () => {
+  const loadAnalytics = (endpoint) => execFileSync(
+    process.execPath,
+    ["-e", "process.stdout.write(require('./src/_data/analytics.js').goatCounterEndpoint)"],
+    {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, GOATCOUNTER_ENDPOINT: endpoint },
+      stdio: ["ignore", "pipe", "pipe"]
+    }
+  );
+
+  it("accepts an HTTPS GoatCounter count endpoint", () => {
+    expect(loadAnalytics("https://example.goatcounter.com/count"))
+      .toBe("https://example.goatcounter.com/count");
+  });
+
+  it("rejects unsafe or malformed endpoints", () => {
+    expect(() => loadAnalytics("http://example.goatcounter.com/count")).toThrow();
+    expect(() => loadAnalytics('https://example.goatcounter.com/count?q="bad"')).toThrow();
+  });
+});
 
 describe("career.json", () => {
   it("provides the shared career content required by the pages and resume", () => {

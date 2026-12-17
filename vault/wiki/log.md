@@ -12,6 +12,15 @@ sources: []
 
 # Wiki Log
 
+## 2026-12-17 - Reusable page-view counting added
+
+Added optional GoatCounter tracking across HTML pages and a reusable visible
+counter that appears in blog post metadata. Production configuration comes from
+the `GOATCOUNTER_ENDPOINT` GitHub Actions secret, so a missing endpoint cleanly
+disables analytics and the display. The endpoint is validated during builds.
+Documented activation and reuse for other pages and added production-build
+coverage.
+
 ## 2026-10-15 - Support career cleanup PR
 
 - [[Support Career Cleanup PR]] records the isolated branch and reconciliation with main at `195efec`.

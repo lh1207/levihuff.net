@@ -68,6 +68,9 @@
   <link rel="preload" href="/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  {% if analytics.goatCounterEndpoint %}
+  <link rel="preconnect" href="https://gc.zgo.at" crossorigin>
+  {% endif %}
   <link rel="stylesheet" href="/css/styles.css?v={{ gitHash }}">
   <style>[v-cloak]{display:none;}</style>
   <script type="application/ld+json">
@@ -284,5 +287,47 @@
       }
     })();
   </script>
+  {% if analytics.goatCounterEndpoint %}
+  <script
+    data-goatcounter="{{ analytics.goatCounterEndpoint }}"
+    async
+    src="https://gc.zgo.at/count.js"></script>
+  <script>
+    (function () {
+      var attempts = 0;
+      var timer = window.setInterval(function () {
+        attempts += 1;
+        if (!window.goatcounter || !window.goatcounter.visit_count) {
+          if (attempts >= 40) window.clearInterval(timer);
+          return;
+        }
+
+        window.clearInterval(timer);
+        document.querySelectorAll('[data-view-count]').forEach(function (counter, index) {
+          var value = counter.querySelector('[data-view-count-value]');
+          if (!value) return;
+
+          var id = 'page-view-count-' + index;
+          value.id = id;
+          var reveal = function () {
+            if (!value.textContent.trim()) return;
+            counter.hidden = false;
+            var separator = counter.parentElement.querySelector('[data-view-count-separator]');
+            if (separator) separator.hidden = false;
+            observer.disconnect();
+          };
+          var observer = new MutationObserver(reveal);
+          observer.observe(value, { childList: true, characterData: true, subtree: true });
+          window.goatcounter.visit_count({
+            append: '#' + id,
+            path: counter.getAttribute('data-view-count-path') || window.location.pathname,
+            type: 'html'
+          });
+          reveal();
+        });
+      }, 250);
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

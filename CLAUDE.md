@@ -134,6 +134,16 @@ Motion (from CDN: `https://cdn.jsdelivr.net/npm/motion@10.18.0/+esm`) provides a
 
 The import handles CDN failure and checks `prefers-reduced-motion` before and after loading. Vue filter transitions also honor reduced motion. Static cards remain available when Vue cannot load. Mobile navigation has a no-JavaScript fallback and resets its focus/inert state at the 801px desktop breakpoint.
 
+### Page-view counts
+
+`src/_data/analytics.js` reads the optional `GOATCOUNTER_ENDPOINT` build
+environment variable. When configured, `base.njk` loads GoatCounter's
+cookie-free tracker on every HTML page, and blog posts include the reusable
+`components/view-count.njk` display beside their reading time. Other pages can
+include that component wherever a visible count is useful. The deploy workflow
+receives the endpoint from the GitHub Actions secret of the same name; a missing
+value disables both tracking and the display.
+
 ### Vue islands
 
 Two pages use Vue 3 CDN islands for client-side interactivity:

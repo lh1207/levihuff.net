@@ -35,7 +35,26 @@ npm install
 npm start          # builds once, then serves with live reload at http://localhost:8080
 ```
 
-No `.env` file or local secrets are needed for development.
+No `.env` file or local secrets are needed for normal development. Page-view
+tracking is disabled when `GOATCOUNTER_ENDPOINT` is absent.
+
+### Page-view counts
+
+Page views use [GoatCounter](https://www.goatcounter.com/), a lightweight,
+cookie-free analytics service. When configured, every HTML page is tracked and
+blog posts display their count beside the reading time.
+
+1. Create a GoatCounter site and enable public visitor counts in its settings.
+2. Add a GitHub Actions repository secret named `GOATCOUNTER_ENDPOINT`. Its
+   value is the site's HTTPS count URL, such as
+   `https://example.goatcounter.com/count`.
+3. Deploy normally. The workflow passes the endpoint into the production build.
+
+For local verification, set the same environment variable before running the
+build. To display the count on another page, include
+`components/view-count.njk` at the desired location. The endpoint is public by
+design, but keeping it in the deployment setting makes analytics easy to disable
+without a source change.
 
 ---
 
@@ -48,6 +67,7 @@ No `.env` file or local secrets are needed for development.
 | CSS | Tailwind CSS 4.x (`@tailwindcss/cli`) |
 | Client-side interactivity | Vue 3 CDN islands (project filter, blog tag filter) |
 | Animations | Motion One 10.x (CDN, ESM import, gated on `prefers-reduced-motion`) |
+| Analytics | GoatCounter (optional, cookie-free page views) |
 | Tests | Vitest 5.0.3 |
 | CI | GitHub Actions (tests, security scanning, deploy) |
 | Deploy | FTP via `SamKirkland/FTP-Deploy-Action` |
@@ -82,6 +102,7 @@ levihuff.net/
 │   │       └── tailwind.css    # CSS entry point; custom rules in @layer blocks
 │   │
 │   ├── _data/                  # Auto-exposed as Eleventy template globals
+│   │   ├── analytics.js        # Optional GoatCounter endpoint from the build environment
 │   │   ├── site.json
 │   │   ├── navigation.json
 │   │   ├── projects.json
@@ -163,10 +184,13 @@ src/_includes/css/tailwind.css
 
 **Client-side JavaScript:**
 
-- Inline scripts in `src/_layouts/base.njk`: dark theme bootstrap (sets `data-theme="dark"` on `<html>` before first paint), Motion One animations (hero stagger, section reveal, grid stagger; all skipped when `prefers-reduced-motion` is set), mobile hamburger nav toggle, and "back to top" button visibility.
+- Inline scripts in `src/_layouts/base.njk`: Motion One hero animation, mobile hamburger nav toggle, "back to top" button visibility, and the optional GoatCounter view-count display.
 - Two Vue 3 islands: the project category filter on `/projects/` and the blog tag filter on `/blog/`. Vue is loaded as an inline ES module import pinned to `vue@3.5.43`. The version pin is the supply-chain guard (SRI cannot be added to inline `import()` statements), so do not change it to a floating range.
 
-The only external network dependencies at runtime are the two jsDelivr CDN loads: Motion One (`motion@10.18.0/+esm`) and Vue (`vue@3.5.43`). There are no XHR calls, no service workers, and no backend.
+The standard external runtime dependencies are the two jsDelivr CDN loads:
+Motion One (`motion@10.18.0/+esm`) and Vue (`vue@3.5.43`). Configured
+production builds also load GoatCounter's counter script and public count API.
+There are no service workers or application backend.
 
 ---
 
