@@ -85,6 +85,11 @@ One remaining example is WebView. The installed provider was `com.google.android
 
 The design works because the tablet is not trying to become a modern phone. Android Auto applications, navigation logic, and the projected environment run on the host smartphone. The tablet receives the session, decodes and renders video, accepts touch input, and maintains the connection.
 
+<figure>
+  <img src="/images/blog/community-tech-support-android.webp" alt="Hands using an Android smartphone" width="1600" height="1067" loading="lazy">
+  <figcaption>Illustrative host-phone photo by <a href="https://unsplash.com/@plhnk?utm_source=levihuff.net&amp;utm_medium=referral">Paul Hanaoka</a> on <a href="https://unsplash.com/photos/wa7_-jf11Vs?utm_source=levihuff.net&amp;utm_medium=referral">Unsplash</a>, used under the <a href="https://unsplash.com/license">Unsplash License</a>. This is not the Samsung phone from the vehicle test.</figcaption>
+</figure>
+
 That is similar to a thin-client design in the broad architectural sense, although Android Auto is not an enterprise remote desktop protocol. The useful idea is workload placement: keep application processing on the newer phone and give the older endpoint a bounded display-and-input role.
 
 The receiver is [Open Headunit](https://github.com/andreknieriem/open-headunit), package `com.andrerinas.headunitrevived`. The project identifies itself as a revival of Michael Reid's original Headunit work, publishes source under the GNU AGPL 3.0 license, and links its [Google Play distribution](https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived). It is not Headunit Reloaded, or HUR, which was a separate option I considered.
@@ -106,7 +111,7 @@ That does not guarantee an uninterrupted session, but it removes one avoidable s
 
 ## I reduced background work without deleting the operating system
 
-The installed environment contained Google services, applications, LineageOS utilities, backup components, and a launcher that the dedicated receiver did not need. I used ADB from PowerShell to inventory packages and favor reversible per-user disabling:
+The installed environment contained Google services, applications, LineageOS utilities, backup components, and a launcher that the dedicated receiver did not need. I used ADB from PowerShell to inventory packages and favor reversible per-user disabling. Android's [ADB package-manager documentation](https://developer.android.com/tools/adb#pm) records the supported `pm` command family:
 
 ```powershell
 adb shell pm list packages -e
@@ -136,7 +141,7 @@ SwapFree:         927516 kB
 
 That is about 1.81 GiB of usable physical memory, 902 MiB available, 1,017 MiB of configured swap, and 111 MiB of swap occupied at that moment. It is not a before-and-after benchmark, so I cannot turn it into a percentage improvement.
 
-On Linux and Android, “available” memory is more useful than a simplistic “free” number because caches can be reclaimed when applications need them. Swap can keep less-active pages out of scarce physical RAM, but it is not equivalent to adding fast physical memory. Android also manages cached and background processes according to memory pressure. The defensible result is narrower: a device with about 1.81 GiB of usable RAM ran the projection workload during the test.
+On Linux and Android, “available” memory is more useful than a simplistic “free” number because caches can be reclaimed when applications need them. Swap can keep less-active pages out of scarce physical RAM, but it is not equivalent to adding fast physical memory. Android also manages cached and background processes according to memory pressure, as described in the platform's [memory-management overview](https://developer.android.com/topic/performance/memory-management). The defensible result is narrower: a device with about 1.81 GiB of usable RAM ran the projection workload during the test.
 
 ## An unlocked bootloader did not give me root
 
