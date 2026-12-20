@@ -35,7 +35,11 @@ describe("build smoke test", () => {
     execSync("npm run build", {
       cwd: root,
       stdio: "pipe",
-      env: { ...process.env, TZ: "America/New_York" },
+      env: {
+        ...process.env,
+        TZ: "America/New_York",
+        GOATCOUNTER_ENDPOINT: "https://levihuff-test.goatcounter.com/count"
+      },
     });
   }, 120_000);
 
@@ -433,6 +437,17 @@ describe("build smoke test", () => {
       (e) => e.isDirectory() && existsSync(resolve(blogDir, e.name, "index.html"))
     );
     expect(postDirs.length).toBeGreaterThan(0);
+  });
+
+  it("blog posts show a reusable GoatCounter-backed view count", () => {
+    const html = readFileSync(
+      resolve(siteDir, "blog/tire-discounters-it-support/index.html"),
+      "utf8"
+    );
+    expect(html).toContain('data-goatcounter="https://levihuff-test.goatcounter.com/count"');
+    expect(html).toContain("data-view-count");
+    expect(html).toContain('data-view-count="/blog/tire-discounters-it-support/"');
+    expect(html).toContain("/counter/");
   });
 
   // feed.xml has entries
