@@ -2,13 +2,18 @@
 type: meta
 title: "Hot Cache"
 created: 2026-07-14
-updated: 2026-12-14
+updated: 2026-12-17
 tags: [meta]
 status: active
 related: ["[[AeroAssist Website Case Study]]", "[[V2 Cleanup and Verification]]", "[[Tech Stack]]"]
 ---
 
 # Recent context
+
+## Page-view counts
+
+- GoatCounter tracking is build-time optional through `GOATCOUNTER_ENDPOINT`. When configured, all HTML pages are tracked without cookies and blog posts display a public count beside reading time.
+- The deploy workflow reads the endpoint from a GitHub Actions secret. `components/view-count.njk` is reusable on non-blog pages. Production activation still requires creating the GoatCounter site, enabling public visitor counts, and setting the secret.
 
 ## Support career cleanup
 

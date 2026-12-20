@@ -12,6 +12,15 @@ sources: []
 
 # Wiki Log
 
+## 2026-12-17 - Reusable page-view counting added
+
+Added optional GoatCounter tracking across HTML pages and a reusable visible
+counter that appears in blog post metadata. Production configuration comes from
+the `GOATCOUNTER_ENDPOINT` GitHub Actions secret, so a missing endpoint cleanly
+disables analytics and the display. The endpoint is validated during builds.
+Documented activation and reuse for other pages and added production-build
+coverage.
+
 ## 2026-12-15 - Hardened registry-signature retries
 
 Investigated PR #169's intermittent `npm audit signatures` failure. The failed push job and passing pull-request job used the same commit, Node 26.13.1, npm 11.20.0, runner image, and npm cache key; they differed by Azure region (`eastus2` failed with a non-JSON `OK` attestation response while `eastus` passed). A later AWS `us-west-2` rerun also passed. Replaced the blanket retry with a fail-closed verifier that retries only recognized transport errors, immediately blocks definitive or unknown verification failures, and emits safe public-registry response metadata without bodies or headers. Added regressions for recovery, exhaustion, definitive failure, and malformed diagnostics. Merge and deployment remain with the owner.
