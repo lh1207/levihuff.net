@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chmodSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
@@ -10,6 +10,7 @@ const { evaluateAudit } = require("../scripts/audit-dependencies.cjs");
 const {
   diagnoseEndpoint,
   isTransientFailure,
+  runNpmSignatures,
   verifySignatures,
 } = require("../scripts/verify-registry-signatures.cjs");
 const auditScript = join(process.cwd(), "scripts", "audit-dependencies.cjs");
@@ -243,6 +244,44 @@ describe("registry signature verification", () => {
     stderr: "npm error code FETCH_ERROR\nnpm error invalid json response body at https://registry.npmjs.org/-/npm/v1/attestations/example@1.0.0",
   };
   const sink = () => ({ output: "", write(value) { this.output += value; } });
+
+  it("isolates every malformed-response retry from the restored npm cache and removes temporary caches", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "npm-recovery-command-"));
+    const executable = join(directory, "npm");
+    writeFileSync(executable, `#!/usr/bin/env node
+const { existsSync } = require('node:fs');
+const args = process.argv.slice(2);
+const cache = args[args.indexOf('--cache') + 1];
+console.log(JSON.stringify({ args, cacheExists: existsSync(cache), status: process.env.NPM_TEST_EXIT }));
+process.exit(Number(process.env.NPM_TEST_EXIT || 0));
+`);
+    chmodSync(executable, 0o755);
+    const previousPath = process.env.PATH;
+    const previousExit = process.env.NPM_TEST_EXIT;
+    try {
+      process.env.PATH = `${directory}:${previousPath}`;
+      const caches = [];
+      for (const status of ["0", "1"]) {
+        process.env.NPM_TEST_EXIT = status;
+        const result = await runNpmSignatures({ preferOnline: true,
+          revalidateEndpoints: ["https://registry.npmjs.org/-/npm/v1/attestations/example@1.0.0"] });
+        expect(result.status).toBe(Number(status));
+        const payload = JSON.parse(result.stdout);
+        expect(payload.args.slice(0, 2)).toEqual(["audit", "signatures"]);
+        expect(payload.args).toContain("--prefer-online");
+        expect(payload.cacheExists).toBe(true);
+        const cache = payload.args[payload.args.indexOf("--cache") + 1];
+        expect(existsSync(cache)).toBe(false);
+        caches.push(cache);
+      }
+      expect(new Set(caches).size).toBe(2);
+    } finally {
+      process.env.PATH = previousPath;
+      if (previousExit === undefined) delete process.env.NPM_TEST_EXIT;
+      else process.env.NPM_TEST_EXIT = previousExit;
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
 
   it.each([
     "npm error code FETCH_ERROR\nnpm error invalid json response body",
