@@ -19,6 +19,7 @@ test('mobile navigation moves, contains, and restores keyboard focus', async ({ 
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(nav.getByRole('link').first()).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'About' })).toHaveCSS('text-decoration-line', 'underline');
   await expect(page.locator('main')).toHaveAttribute('inert', '');
   await page.keyboard.press('Shift+Tab');
   await expect(toggle).toBeFocused();
@@ -41,9 +42,15 @@ test('project filter narrows results and announces the count', async ({ page }) 
   await software.focus();
   await page.keyboard.press('Enter');
   await expect(software).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Tab');
+  const allFilter = group.getByRole('button', { name: 'All' });
+  await expect(software.locator('svg')).toBeVisible();
+  await expect(allFilter.locator('svg')).toBeHidden();
   await expect(page.locator('#projects-app [aria-live]')).toHaveText(/Showing \d+ software projects?/);
   await expect.poll(() => cards.count()).toBeLessThan(all);
-  await group.getByRole('button', { name: 'All' }).click();
+  await allFilter.click();
+  await expect(allFilter.locator('svg')).toBeVisible();
+  await expect(software.locator('svg')).toBeHidden();
   await expect(cards).toHaveCount(all);
 });
 
@@ -87,6 +94,7 @@ test.describe('without JavaScript', () => {
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await nav.getByRole('link', { name: 'Projects' }).click();
     await expect(page.locator('#projects-static article').first()).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Projects' })).toHaveCSS('text-decoration-line', 'underline');
     await expect(page.locator('#projects-app')).toBeHidden();
     await nav.getByRole('link', { name: 'Blog' }).click();
     await expect(page.locator('#blog-static article').first()).toBeVisible();
