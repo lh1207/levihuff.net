@@ -8,7 +8,7 @@ risk: moderate
 tags:
   - dependency
 created: 2026-07-14
-updated: 2026-12-14
+updated: 2026-12-23
 related:
   - "[[Eleventy Config]]"
   - "[[CSS Pipeline]]"
@@ -19,6 +19,10 @@ sources:
 ---
 
 # Tech Stack
+
+## December 23 dependency refresh
+
+Started from latest origin/main `5052456`. Updated RSS to 4.0.1, the maintained gray-matter alias to 3.1.1, markdown-it to 15.2.1, Playwright to 1.66.1, Motion to 15.0.3, and Vue to 3.5.48; refreshed compatible transitive packages. Vue and Motion CDN imports retain exact pins matching the audit tree. RSS 4 retains the ESM default-export loading convention. Eleventy remains on the latest adopted 4.x prerelease, alpha.13, rather than moving back to the registry's stable 3.x line. No overrides or advisory exceptions are needed.
 
 ## December 14 dependency refresh
 
@@ -36,19 +40,19 @@ Runtime and development dependencies for the site. The Eleventy 4 alpha line was
 - `@11ty/eleventy` `4.0.0-alpha.13` - exactly pinned official prerelease; replaces the vulnerable Chokidar 3 and frontmatter chains
 
 **Dev**
-- `@11ty/eleventy-plugin-rss` `^3.1.0` - Atom feed generation
+- `@11ty/eleventy-plugin-rss` `^4.0.1` - Atom feed generation
 - `@11ty/eleventy-plugin-syntaxhighlight` `^5.0.2` - Prism-based code block highlighting
 - `tailwindcss` and `@tailwindcss/cli` `^4.3.5` - utility CSS generation, vendor prefixing, and minification
-- `gray-matter` aliases `npm:@11ty/gray-matter@3.0.0` - maintained compatible frontmatter parser
-- `markdown-it` `^15.0.3`, `markdown-it-anchor` `^10.1.0` - markdown rendering and heading anchors
+- `gray-matter` aliases `npm:@11ty/gray-matter@3.1.1` - maintained compatible frontmatter parser
+- `markdown-it` `^15.2.1`, `markdown-it-anchor` `^10.1.0` - markdown rendering and heading anchors
 - `npm-run-all2` `^9.1.0` - runs `dev:11ty` + `dev:css` and `watch:11ty` + `watch:css` in parallel
 - `vitest` `^5.1.2` - test runner for the six suites in `test/`
 
 Image dimensions are parsed by the repository's own buffer helpers in `src/filters.js`; there is no image-dimension package dependency.
 
 **CDN-loaded and exactly pinned in devDependencies for audit coverage** (see [[Template System]]):
-- Motion `15.0.2` - hero animations in `base.njk`, guarded by `prefers-reduced-motion`
-- Vue `3.5.47` - both browser imports match the audited package pin; see [[Vue Version Pin]]
+- Motion `15.0.3` - hero animations in `base.njk`, guarded by `prefers-reduced-motion`
+- Vue `3.5.48` - both browser imports match the audited package pin; see [[Vue Version Pin]]
 
 No dependency overrides are currently required.
 

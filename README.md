@@ -192,7 +192,7 @@ src/_includes/css/tailwind.css
 - Two Vue 3 islands: the project category filter on `/projects/` and the blog tag filter on `/blog/`. Vue is loaded as an inline ES module import pinned to `vue@3.5.43`. The version pin is the supply-chain guard (SRI cannot be added to inline `import()` statements), so do not change it to a floating range.
 
 The standard external runtime dependencies are the two jsDelivr CDN loads:
-Motion (`motion@15.0.2/+esm`) and Vue (`vue@3.5.47`). Configured
+Motion (`motion@15.0.3/+esm`) and Vue (`vue@3.5.48`). Configured
 production builds also load GoatCounter's counter script and public count API.
 There are no service workers or application backend.
 
