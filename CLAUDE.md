@@ -102,11 +102,11 @@ Adding a new infra project or homelab service is one new object in `infra.js` �
 
 ### Eleventy configuration (`eleventy.config.cjs`)
 
-The config file is `eleventy.config.cjs` (not `.eleventy.js`). The `.cjs` extension keeps CommonJS semantics without adding `"type": "commonjs"` to `package.json`, which would break `vitest.config.js` (ESM). The RSS plugin v3 is ESM-first; load its default export via `require("@11ty/eleventy-plugin-rss").default`.
+The config file is `eleventy.config.cjs` (not `.eleventy.js`). The `.cjs` extension keeps CommonJS semantics without adding `"type": "commonjs"` to `package.json`, which would break `vitest.config.js` (ESM). The RSS plugin v4 is ESM-first; load its default export via `require("@11ty/eleventy-plugin-rss").default`.
 
 Key behaviors defined here:
 
-- **Plugins:** `@11ty/eleventy-plugin-rss@3` (Atom feed), `@11ty/eleventy-plugin-syntaxhighlight@5` (Prism code blocks).
+- **Plugins:** `@11ty/eleventy-plugin-rss@4` (Atom feed), `@11ty/eleventy-plugin-syntaxhighlight@5` (Prism code blocks).
 - **Markdown:** `markdown-it` with `html: true`, `linkify: true`, `typographer: true`, and `markdown-it-anchor` for permalink anchors after headings. Slugify strips non-word chars and collapses separators.
 - **Collections:**
   - `posts` — all `src/blog/**/*.md` files.
@@ -131,7 +131,7 @@ Dark-only at runtime. `base.njk` renders `data-theme="dark"` directly on `<html>
 
 ### Animations
 
-Motion (from CDN: `https://cdn.jsdelivr.net/npm/motion@14.3.0/+esm`) provides a small vertical entrance for `data-motion="hero-item"` elements in `#hero`. Content remains visible throughout. Scroll-triggered section/grid reveals are disabled to follow DESIGN.md. Legacy section/stagger attributes are inert.
+Motion (from CDN: `https://cdn.jsdelivr.net/npm/motion@15.0.3/+esm`) provides a small vertical entrance for `data-motion="hero-item"` elements in `#hero`. Content remains visible throughout. Scroll-triggered section/grid reveals are disabled to follow DESIGN.md. Legacy section/stagger attributes are inert.
 
 The import handles CDN failure and checks `prefers-reduced-motion` before and after loading. Vue filter transitions also honor reduced motion. Static cards remain available when Vue cannot load. Mobile navigation has a no-JavaScript fallback and resets its focus/inert state at the 801px desktop breakpoint.
 
@@ -152,7 +152,7 @@ Two pages use Vue 3 CDN islands for client-side interactivity:
 - `src/projects.njk` — project category filter
 - `src/blog/index.njk` — blog tag filter
 
-Vue is loaded as an inline ES module import: `import { createApp } from 'https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.esm-browser.prod.js'`. The version is pinned to `3.5.47`; do not change it to a floating `vue@3` range. SRI cannot be attached to the static imports inside these inline module scripts; the version pin is the supply-chain guard. The exact Vue and Motion versions also appear in devDependencies so their complete package trees are audited. Tests enforce that CDN URLs match those audited versions. When upgrading, bump both Vue files and the manifest pin together, refresh the lockfile, and run `npm test`.
+Vue is loaded as an inline ES module import: `import { createApp } from 'https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.esm-browser.prod.js'`. The version is pinned to `3.5.48`; do not change it to a floating `vue@3` range. SRI cannot be attached to the static imports inside these inline module scripts; the version pin is the supply-chain guard. The exact Vue and Motion versions also appear in devDependencies so their complete package trees are audited. Tests enforce that CDN URLs match those audited versions. When upgrading, bump both Vue files and the manifest pin together, refresh the lockfile, and run `npm test`.
 
 ### Deploy concurrency
 
@@ -186,7 +186,7 @@ Malformed responses, unresolved dependency references, inconsistent unsuccessful
 
 The audit job retains the exact `npm audit (high+)` display name because the active main ruleset requires that status. The legacy label does not limit the audit: every severity still blocks. Check repository rulesets as well as classic branch protection before renaming required jobs.
 
-Eleventy 4 replaces the vulnerable Chokidar 3 and gray-matter chains with maintained packages. The direct `gray-matter` dependency aliases `@11ty/gray-matter@3.0.0` to preserve existing imports. Tailwind CLI now selects official `@parcel/watcher@2.6.0` directly, so no override is needed. Eleventy's prerelease status is a compatibility tradeoff and must remain visible in dependency review.
+Eleventy 4 replaces the vulnerable Chokidar 3 and gray-matter chains with maintained packages. The direct `gray-matter` dependency aliases `@11ty/gray-matter@3.1.1` to preserve existing imports. Tailwind CLI now selects official `@parcel/watcher@2.6.0` directly, so no override is needed. Eleventy's prerelease status is a compatibility tradeoff and must remain visible in dependency review.
 
 ## Blog post conventions
 
