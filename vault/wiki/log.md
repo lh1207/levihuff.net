@@ -191,3 +191,10 @@ Fetched origin and fast-forwarded the working branch to main 049d9e8 before edit
 Updated PR #168's npm manifest and lockfile to the latest compatible direct and transitive releases, including Eleventy 4.0.0-alpha.13, Tailwind 4.3.5, Vitest 5.1.2, Motion 15.0.2, Vue 3.5.47, and npm-run-all2 9.1.0. Removed obsolete dependency overrides and updated setup-node to 7.2.0 at its immutable commit SHA. Registry-signature verification now retries transient network failures three times while retaining a fail-closed result. The Apollo article and its two visuals are unchanged.
 
 Validation: clean npm install, zero-finding audit, 181 verified registry signatures, 85 verified attestations, a valid dependency tree, and all 190 tests passed on Node 24.19.0 and the minimum supported Node 22.22.2.
+
+
+## 2026-12-23 - Dependency refresh from latest main
+
+Checked out main and fast-forwarded to origin/main `5052456` before updating dependencies. Refreshed RSS 4.0.1, maintained gray-matter 3.1.1, markdown-it 15.2.1, Playwright 1.66.1, Motion 15.0.3, Vue 3.5.48, and compatible transitive packages. Browser imports match the exact audited pins; Eleventy stays at the adopted latest 4.x alpha.13. Updated current dependency documentation.
+
+Validation on Node 24.19.0/npm 11.9.0: clean npm ci, valid complete dependency tree, all 206 unit/integration/build tests, all 15 Chromium browser/accessibility/view-count tests (test GoatCounter endpoint), zero known vulnerabilities with no exceptions, 178 verified registry signatures, and 102 verified attestations.

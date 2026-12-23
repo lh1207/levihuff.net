@@ -137,7 +137,7 @@
 
     if (hero && !reducedMotion.matches) {
       try {
-        const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm');
+        const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/motion@15.0.3/+esm');
         if (!reducedMotion.matches) {
           const items = hero.querySelectorAll('[data-motion="hero-item"]');
           if (items.length) {
