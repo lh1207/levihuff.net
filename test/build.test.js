@@ -106,6 +106,21 @@ describe("build smoke test", () => {
     expect(fontBytes, "total WOFF2 bytes").toBeLessThanOrEqual(250_000);
   });
 
+  it("names keyboard-scrollable tables by number and section", () => {
+    const html = readFileSync(resolve(siteDir, "blog", "what-i-did-with-a-186-dollar-motorola", "index.html"), "utf8");
+    const labels = [...html.matchAll(/role="region" aria-label="(Table [^"]+)" tabindex="0"><table>/g)]
+      .map(match => match[1]);
+    expect(new Set(labels).size).toBe(5);
+    expect(labels).toContain("Table 5, The settings I actually captured (scroll horizontally)");
+  });
+
+  it("includes the Windows lab addresses and PXE handoff in the figure caption", () => {
+    const html = readFileSync(resolve(siteDir, "infrastructure/imaging-lab/index.html"), "utf8");
+    const caption = html.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)[1];
+    expect(caption.match(/10\.0\.100\.\d+/g)).toEqual(["10.0.100.1", "10.0.100.0", "10.0.100.10", "10.0.100.20", "10.0.100.30"]);
+    expect(caption).toMatch(/power off WDS01.*times out.*enable PXE on CM01/);
+  });
+
   it("renders accessible infrastructure diagrams and copies their SVG assets", () => {
     for (const entry of require("../src/_data/infra.js").filter(e => e.diagram)) {
       const d = entry.diagram;

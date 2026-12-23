@@ -47,6 +47,15 @@ module.exports = [
       "height": 800,
       "alt": "Hyper-V lab with DC01 domain services, WDS01 transport, CL02, and planned CM01, CL01 and REF01 roles.",
       "caption": "Documented Windows lab architecture, reviewed November 2, 2026. Network connections describe the design, not which VMs are running. Configuration Manager and later imaging work remain planned. The page scope remains initial setup and configuration checks.",
+      "description": {
+        "heading": "Windows lab network and PXE sequence",
+        "paragraphs": [
+          "The Hyper-V host uses LabNAT at 10.0.100.1. Solid lines connect the virtual machines to LabSwitch, the internal virtual switch on 10.0.100.0/24.",
+          "DC01 (10.0.100.10) has a recorded configuration for Active Directory Domain Services, DNS and DHCP. CL02 is a domain-joined client. In the deployment design, WDS01 (10.0.100.20) uses Windows Deployment Services to boot a custom ADK WinPE image over PXE. Windows Setup then runs from a read-only share.",
+          "Dashed boxes mark planned roles. CM01 (10.0.100.30) will host SQL Server and Configuration Manager and serve as a distribution point with PXE. CL01 and REF01 are planned for golden-image creation and operating system deployment.",
+          "Only one PXE responder may run at a time. The planned handoff is to disable and power off WDS01, confirm that a PXE request times out, then enable PXE on CM01."
+        ]
+      },
       "sources": [
         {
           "label": "Architecture source",

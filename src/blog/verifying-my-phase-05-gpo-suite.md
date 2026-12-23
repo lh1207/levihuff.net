@@ -14,6 +14,8 @@ thumbnail: /images/blog/ad-pxe-phase-05-cl02-logon-banner.png
 
 My goal for Phase 05 of the Active Directory lab was to set domain password rules, add stronger requirements for an administrator, apply a workstation baseline, and map an HR drive. I finished by checking the saved and effective policies, verifying the client, and recording checkpoints for the next phase. The first wrong turn was especially frustrating: I could see the settings in the editor, but the verifier still rejected them.
 
+## Group Policy controls and scope
+
 This follows [my Phase 4 Windows 11 PXE deployment](/blog/building-a-supported-windows-11-pxe-path/). The [Phase 05 runbook](https://github.com/lh1207/ad-pxe-lab/blob/cbcac0a9b9b658a04c232c6ad4e0ee6c159c92e1/runbooks/05-gpo-suite.md) gives each control a specific scope:
 
 | Control | Source and scope | Verified settings |
