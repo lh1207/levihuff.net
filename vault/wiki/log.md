@@ -198,3 +198,8 @@ Validation: clean npm install, zero-finding audit, 181 verified registry signatu
 Checked out main and fast-forwarded to origin/main `5052456` before updating dependencies. Refreshed RSS 4.0.1, maintained gray-matter 3.1.1, markdown-it 15.2.1, Playwright 1.66.1, Motion 15.0.3, Vue 3.5.48, and compatible transitive packages. Browser imports match the exact audited pins; Eleventy stays at the adopted latest 4.x alpha.13. Updated current dependency documentation.
 
 Validation on Node 24.19.0/npm 11.9.0: clean npm ci, valid complete dependency tree, all 206 unit/integration/build tests, all 15 Chromium browser/accessibility/view-count tests (test GoatCounter endpoint), zero known vulnerabilities with no exceptions, 178 verified registry signatures, and 102 verified attestations.
+
+
+## 2026-12-23 - Fix persistent registry cache recovery
+
+After PR #182 merged, added a follow-up fix for GitHub registry attestation responses that remained malformed across all revalidation retries. Targeted HTTPS request cache keys now change on malformed-response recovery without changing npm verification. Added failure-precedence and request-scope regressions, plus a GitHub integration step that injects persistent malformed input and requires real upstream verification after recovery. Local validation: all 236 tests pass; the forced malformed-response check recovers and verifies 178 signatures and 102 attestations. See [[Tech Stack]] for the cache failure and recovery contract.
