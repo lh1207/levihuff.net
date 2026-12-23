@@ -257,6 +257,8 @@ describe("registry signature verification", () => {
     "npm error code EEXPIREDSIGNATUREKEY",
     "npm error code EINTEGRITY",
     "npm error package has an invalid registry signature",
+    "npm error code EINTEGRITY\nrequest failed with ECONNRESET",
+    "npm error code EATTESTATIONVERIFY\nnpm error code FETCH_ERROR invalid json response body",
   ])("does not retry a definitive verification failure: %s", (output) => {
     expect(isTransientFailure(output)).toBe(false);
   });
@@ -272,11 +274,31 @@ describe("registry signature verification", () => {
     await verifySignatures({ run, wait, diagnose, stdout: sink(), stderr });
 
     expect(run).toHaveBeenCalledTimes(2);
-    expect(run).toHaveBeenNthCalledWith(1, { preferOnline: false });
-    expect(run).toHaveBeenNthCalledWith(2, { preferOnline: true });
+    expect(run).toHaveBeenNthCalledWith(1, { preferOnline: false, revalidateEndpoints: [] });
+    expect(run).toHaveBeenNthCalledWith(2, {
+      preferOnline: true,
+      revalidateEndpoints: ["https://registry.npmjs.org/-/npm/v1/attestations/example@1.0.0"],
+    });
     expect(wait).toHaveBeenCalledWith(10_000);
     expect(diagnose).toHaveBeenCalledTimes(1);
     expect(stderr.output).not.toContain("npm error invalid json response body");
+  });
+
+  it("requires npm verification success even when the endpoint probe returns valid JSON", async () => {
+    const run = vi.fn().mockResolvedValue(fetchError);
+    await expect(verifySignatures({
+      run, wait: vi.fn().mockResolvedValue(),
+      diagnose: vi.fn().mockResolvedValue("status=200; json=valid"), stdout: sink(), stderr: sink(),
+    })).rejects.toThrow("exhausted 4 attempts");
+  });
+
+  it("does not activate the CDN recovery for an ordinary transport failure", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ status: 1, stderr: "npm error ECONNRESET" })
+      .mockResolvedValueOnce({ status: 0 });
+    await verifySignatures({ run, wait: vi.fn().mockResolvedValue(),
+      diagnose: vi.fn().mockResolvedValue("unavailable"), stdout: sink(), stderr: sink() });
+    expect(run).toHaveBeenNthCalledWith(2, { preferOnline: true, revalidateEndpoints: [] });
   });
 
   it("fails closed after transient retries are exhausted", async () => {
