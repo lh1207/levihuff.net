@@ -20,6 +20,12 @@ sources:
 
 # Tech Stack
 
+## December 23 registry cache recovery
+
+GitHub served malformed HTTP 200 attestation JSON for npm-run-all2 9.1.0 from a 29-day-old CDN cache entry. Repeating npm --prefer-online did not change that edge cache key. On recognized malformed public attestation responses, the verification wrapper now loads a child-only HTTPS request adapter on retry. It adds a fresh query to only the failed canonical endpoint and removes conditional cache headers to prevent reusing the malformed body after a 304; TLS settings and npm signature/provenance verification stay intact. Other requests are untouched. Definitive verification failures take precedence over network-error text and still fail immediately. Retry exhaustion remains blocking.
+
+The security workflow also runs scripts/test-registry-recovery.cjs with a fresh npm cache. Its test-only fixture repeatedly injects malformed JSON for the canonical endpoint, while recovery requests receive unmodified upstream responses. The check requires both injection and fresh-request markers plus successful real npm verification. This runs on GitHub's installed npm version, detecting future transport changes that would disable the adapter.
+
 ## December 23 dependency refresh
 
 Started from latest origin/main `5052456`. Updated RSS to 4.0.1, the maintained gray-matter alias to 3.1.1, markdown-it to 15.2.1, Playwright to 1.66.1, Motion to 15.0.3, and Vue to 3.5.48; refreshed compatible transitive packages. Vue and Motion CDN imports retain exact pins matching the audit tree. RSS 4 retains the ESM default-export loading convention. Eleventy remains on the latest adopted 4.x prerelease, alpha.13, rather than moving back to the registry's stable 3.x line. No overrides or advisory exceptions are needed.

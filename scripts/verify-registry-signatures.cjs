@@ -1,14 +1,17 @@
 const { spawn } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
+const { join } = require("node:path");
 
 const TRANSIENT_NETWORK_ERROR = /\b(?:EAI_AGAIN|ECONNRESET|ECONNREFUSED|ENETUNREACH|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|UND_ERR_SOCKET)\b/i;
 const MALFORMED_JSON = /^npm (?:error|ERR!) invalid json response body at /m;
 const MALFORMED_FETCH_ERROR = /\bFETCH_ERROR\b[\s\S]*(?:invalid json response body|fetch failed|network|socket|timed? ?out)/i;
 const NPM_REGISTRY_URL = /https:\/\/registry\.npmjs\.org\/[^\s"']+/gi;
 const RETRY_DELAYS = [10_000, 30_000, 60_000];
+const DEFINITIVE_VERIFICATION_ERROR = /\b(?:EINTEGRITY|EEXPIREDSIGNATUREKEY|EMISSINGSIGNATUREKEY|EATTESTATIONVERIFY|EATTESTATIONINTEGRITY|ESIGNATUREVERIFY)\b|invalid (?:registry )?signature|invalid attestations?/i;
 
 function isTransientFailure(output) {
-  return TRANSIENT_NETWORK_ERROR.test(output) || MALFORMED_FETCH_ERROR.test(output);
+  return !DEFINITIVE_VERIFICATION_ERROR.test(output) &&
+    (TRANSIENT_NETWORK_ERROR.test(output) || MALFORMED_FETCH_ERROR.test(output));
 }
 
 function publicRegistryEndpoint(output) {
@@ -24,12 +27,21 @@ function publicRegistryEndpoint(output) {
   return null;
 }
 
-function runNpmSignatures({ preferOnline }) {
+function runNpmSignatures({ preferOnline, revalidateEndpoints = [] }) {
   return new Promise((resolve) => {
     const args = ["audit", "signatures"];
     if (preferOnline) args.push("--prefer-online", "--prefer-offline=false", "--offline=false");
+    const env = { ...process.env };
+    delete env.NPM_REGISTRY_ATTESTATION_ENDPOINTS;
+    if (revalidateEndpoints.length) {
+      // Only the npm child gets the transport adapter. npm still verifies every
+      // registry signature and provenance attestation using its own verifier.
+      const preload = join(__dirname, "registry-cache-revalidation.cjs");
+      env.NODE_OPTIONS = `${env.NODE_OPTIONS || ""} --require=${JSON.stringify(preload)}`.trim();
+      env.NPM_REGISTRY_ATTESTATION_ENDPOINTS = JSON.stringify(revalidateEndpoints);
+    }
     const child = spawn(process.platform === "win32" ? "npm.cmd" : "npm",
-      args, { stdio: ["ignore", "pipe", "pipe"] });
+      args, { stdio: ["ignore", "pipe", "pipe"], env });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk; });
@@ -71,8 +83,9 @@ async function verifySignatures({
   stderr = process.stderr,
 } = {}) {
   const attempts = RETRY_DELAYS.length + 1;
+  const revalidateEndpoints = new Set();
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const result = await run({ preferOnline: attempt > 1 });
+    const result = await run({ preferOnline: attempt > 1, revalidateEndpoints: [...revalidateEndpoints] });
     const output = `${result.stdout || ""}\n${result.stderr || ""}`;
     const endpoint = publicRegistryEndpoint(output);
     if (MALFORMED_JSON.test(result.stderr || "")) {
@@ -89,12 +102,16 @@ async function verifySignatures({
       throw new Error(`Registry signature verification failed on attempt ${attempt}/${attempts} (${detail}); the failure was definitive or unrecognized, so it was not retried.`);
     }
 
+    if (MALFORMED_JSON.test(result.stderr || "") && endpoint) {
+      revalidateEndpoints.add(endpoint.href);
+    }
+
     stderr.write(`${await diagnose(endpoint)}\n`);
     if (attempt === attempts) {
       throw new Error(`Registry signature verification exhausted ${attempts} attempts after transient failures; the last result was ${detail}.`);
     }
     const retryDelayMs = RETRY_DELAYS[attempt - 1];
-    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation in ${retryDelayMs / 1000}s.\n`);
+    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation${revalidateEndpoints.size ? " and a fresh CDN cache key for malformed attestation endpoints" : ""} in ${retryDelayMs / 1000}s.\n`);
     await wait(retryDelayMs);
   }
 }

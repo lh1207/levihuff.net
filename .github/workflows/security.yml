@@ -48,3 +48,5 @@ jobs:
         run: npm run audit:ci
       - name: Verify registry signatures
         run: node scripts/verify-registry-signatures.cjs
+      - name: Verify recovery from malformed registry cache responses
+        run: node scripts/test-registry-recovery.cjs
