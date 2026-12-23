@@ -203,3 +203,8 @@ Validation on Node 24.19.0/npm 11.9.0: clean npm ci, valid complete dependency t
 ## 2026-12-23 - Fix persistent registry cache recovery
 
 After PR #182 merged, added a follow-up fix for GitHub registry attestation responses that remained malformed across all revalidation retries. Targeted HTTPS request cache keys now change on malformed-response recovery without changing npm verification. Added failure-precedence and request-scope regressions, plus a GitHub integration step that injects persistent malformed input and requires real upstream verification after recovery. Local validation: all 236 tests pass; the forced malformed-response check recovers and verifies 178 signatures and 102 attestations. See [[Tech Stack]] for the cache failure and recovery contract.
+
+
+## 2026-12-23 - Isolate malformed-response retries from restored npm caches
+
+Main merge 963474c passed deployment but failed signature verification after restoring an npm cache. npm revalidation may fall back to stale cached data after transport failure, so targeted CDN cache keys alone did not cover this case. Added a fresh per-attempt recovery cache and cleanup, plus a regression that seeds persistent malformed cached content and simulates failed revalidation. Full signature/provenance verification remains required. See [[Tech Stack]].

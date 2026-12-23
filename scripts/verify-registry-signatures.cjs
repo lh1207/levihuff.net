@@ -1,6 +1,7 @@
 const { spawn } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
 const { join } = require("node:path");
+const { mkdirSync, mkdtempSync, rmSync } = require("node:fs");
 
 const TRANSIENT_NETWORK_ERROR = /\b(?:EAI_AGAIN|ECONNRESET|ECONNREFUSED|ENETUNREACH|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|UND_ERR_SOCKET)\b/i;
 const MALFORMED_JSON = /^npm (?:error|ERR!) invalid json response body at /m;
@@ -27,28 +28,42 @@ function publicRegistryEndpoint(output) {
   return null;
 }
 
-function runNpmSignatures({ preferOnline, revalidateEndpoints = [] }) {
-  return new Promise((resolve) => {
-    const args = ["audit", "signatures"];
-    if (preferOnline) args.push("--prefer-online", "--prefer-offline=false", "--offline=false");
-    const env = { ...process.env };
-    delete env.NPM_REGISTRY_ATTESTATION_ENDPOINTS;
-    if (revalidateEndpoints.length) {
-      // Only the npm child gets the transport adapter. npm still verifies every
-      // registry signature and provenance attestation using its own verifier.
-      const preload = join(__dirname, "registry-cache-revalidation.cjs");
-      env.NODE_OPTIONS = `${env.NODE_OPTIONS || ""} --require=${JSON.stringify(preload)}`.trim();
-      env.NPM_REGISTRY_ATTESTATION_ENDPOINTS = JSON.stringify(revalidateEndpoints);
-    }
-    const child = spawn(process.platform === "win32" ? "npm.cmd" : "npm",
-      args, { stdio: ["ignore", "pipe", "pipe"], env });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout += chunk; });
-    child.stderr.on("data", (chunk) => { stderr += chunk; });
-    child.once("error", (error) => resolve({ status: null, stdout, stderr, error }));
-    child.once("close", (status, signal) => resolve({ status, stdout, stderr, signal }));
-  });
+async function runNpmSignatures({ preferOnline, revalidateEndpoints = [] }) {
+  const args = ["audit", "signatures"];
+  if (preferOnline) args.push("--prefer-online", "--prefer-offline=false", "--offline=false");
+  let cache;
+  if (revalidateEndpoints.length) {
+    // npm's no-cache mode can still serve a stale cached body when revalidation
+    // fails. A private cache prevents restored malformed responses from masking
+    // a failed fresh fetch. Use a new directory for every recovery attempt.
+    const directory = join(__dirname, "../test-results");
+    mkdirSync(directory, { recursive: true });
+    cache = mkdtempSync(join(directory, "npm-verification-"));
+    args.push("--cache", cache);
+  }
+  try {
+    return await new Promise((resolve) => {
+      const env = { ...process.env };
+      delete env.NPM_REGISTRY_ATTESTATION_ENDPOINTS;
+      if (revalidateEndpoints.length) {
+        // Only the npm child gets the transport adapter. npm still verifies every
+        // registry signature and provenance attestation using its own verifier.
+        const preload = join(__dirname, "registry-cache-revalidation.cjs");
+        env.NODE_OPTIONS = `${env.NODE_OPTIONS || ""} --require=${JSON.stringify(preload)}`.trim();
+        env.NPM_REGISTRY_ATTESTATION_ENDPOINTS = JSON.stringify(revalidateEndpoints);
+      }
+      const child = spawn(process.platform === "win32" ? "npm.cmd" : "npm",
+        args, { stdio: ["ignore", "pipe", "pipe"], env });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (chunk) => { stdout += chunk; });
+      child.stderr.on("data", (chunk) => { stderr += chunk; });
+      child.once("error", (error) => resolve({ status: null, stdout, stderr, error }));
+      child.once("close", (status, signal) => resolve({ status, stdout, stderr, signal }));
+    });
+  } finally {
+    if (cache) rmSync(cache, { recursive: true, force: true });
+  }
 }
 
 async function diagnoseEndpoint(url, fetchImpl = fetch) {
@@ -111,7 +126,7 @@ async function verifySignatures({
       throw new Error(`Registry signature verification exhausted ${attempts} attempts after transient failures; the last result was ${detail}.`);
     }
     const retryDelayMs = RETRY_DELAYS[attempt - 1];
-    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation${revalidateEndpoints.size ? " and a fresh CDN cache key for malformed attestation endpoints" : ""} in ${retryDelayMs / 1000}s.\n`);
+    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation${revalidateEndpoints.size ? ", an isolated npm cache, and a fresh CDN cache key for malformed attestation endpoints" : ""} in ${retryDelayMs / 1000}s.\n`);
     await wait(retryDelayMs);
   }
 }
@@ -127,4 +142,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { diagnoseEndpoint, isTransientFailure, publicRegistryEndpoint, verifySignatures };
+module.exports = { diagnoseEndpoint, isTransientFailure, publicRegistryEndpoint, runNpmSignatures, verifySignatures };
