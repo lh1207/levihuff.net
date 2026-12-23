@@ -20,6 +20,12 @@ sources:
 
 # Tech Stack
 
+## December 23 restored-cache recovery
+
+The merged-main security run restored an npm cache and still returned malformed attestation data. npm's HTTP cache can reuse stale content after a network failure during revalidation, even in no-cache/prefer-online mode. Each malformed-response recovery attempt now uses its own temporary npm cache via --cache, alongside the existing targeted fresh CDN request. This prevents restored cached bodies from hiding failed fresh fetches; complete npm verification remains required. Temporary recovery caches are removed on both success and failure.
+
+The integration check now seeds a persistent malformed HTTP cache entry, simulates failed revalidation while that cache is reused, and requires successful real upstream verification from an isolated cache. It covers the restored-cache path separately from the earlier cold-cache response injection.
+
 ## December 23 registry cache recovery
 
 GitHub served malformed HTTP 200 attestation JSON for npm-run-all2 9.1.0 from a 29-day-old CDN cache entry. Repeating npm --prefer-online did not change that edge cache key. On recognized malformed public attestation responses, the verification wrapper now loads a child-only HTTPS request adapter on retry. It adds a fresh query to only the failed canonical endpoint and removes conditional cache headers to prevent reusing the malformed body after a 304; TLS settings and npm signature/provenance verification stay intact. Other requests are untouched. Definitive verification failures take precedence over network-error text and still fail immediately. Retry exhaustion remains blocking.
