@@ -6,7 +6,8 @@ const { mkdirSync, mkdtempSync, readFileSync, rmSync, existsSync } = require("no
 // fixture only supplies malformed data or failures; npm must verify real
 // upstream material using a fresh recovery cache before this check can pass.
 const fixture = join(__dirname, "../test/fixtures/malformed-attestation-response.cjs");
-const resultsDirectory = join(__dirname, "../test-results");
+// Playwright clears test-results at startup; keep active verification caches separate.
+const resultsDirectory = join(__dirname, "../node_modules/.cache/registry-verification");
 mkdirSync(resultsDirectory, { recursive: true });
 const cache = mkdtempSync(join(resultsDirectory, "registry-recovery-"));
 const marker = join(cache, "injected-responses.txt");

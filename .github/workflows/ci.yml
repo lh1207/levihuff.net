@@ -29,6 +29,14 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Check resume document accessibility and shared facts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          python3 -m pip install --require-hashes -r scripts/requirements-resume.txt
+          python3 scripts/check-resume-accessibility.py
+          node scripts/check-resume.cjs
+
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 

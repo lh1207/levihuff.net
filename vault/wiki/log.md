@@ -208,3 +208,8 @@ After PR #182 merged, added a follow-up fix for GitHub registry attestation resp
 ## 2026-12-23 - Isolate malformed-response retries from restored npm caches
 
 Main merge 963474c passed deployment but failed signature verification after restoring an npm cache. npm revalidation may fall back to stale cached data after transport failure, so targeted CDN cache keys alone did not cover this case. Added a fresh per-attempt recovery cache and cleanup, plus a regression that seeds persistent malformed cached content and simulates failed revalidation. Full signature/provenance verification remains required. See [[Tech Stack]].
+
+
+## 2026-12-26 - Accessibility audit follow-up
+
+Started from fetched origin/main 4501bd9. Replaced the untagged resume generator with semantic HTML printed as tagged PDF, retained the Python entry point, and added PDF structure/fact checks to CI. Added 12-route reflow, text-spacing, semantics, contrast and keyboard regressions. Visual review exposed fixed-height header clipping under enlarged/spaced text; the header now grows and its open navigation scrolls within the viewport. Investigated December 24-25 npm verification failures as malformed cached attestation JSON; live verification and injected-cache recovery pass locally with npm 11.9.0 and 11.21.3. Moved verifier temporary caches outside Playwright's cleared output directory after reproducing a concurrent-run deletion. Human screen-reader and native-browser zoom acceptance remains explicitly pending; no conformance claim or production deployment.

@@ -47,7 +47,7 @@ Master catalog of every page in this vault. Update this on every change.
 ## Flows
 
 - [[Flows Index]]
-  - [[Build Pipeline]]
+  - [[Build Pipeline]] - tagged resume generation and PDF accessibility regressions
   - [[Deploy Pipeline]] - CI rejects every vulnerability; the main ruleset requires the legacy audit status name
 
 ## Meta
