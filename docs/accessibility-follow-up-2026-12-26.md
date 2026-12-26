@@ -40,7 +40,7 @@ Validation: 239 build/unit tests; the original 15 browser checks passed with the
 
 The [December 24 security run](https://github.com/lh1207/levihuff.net/actions/runs/51626578076) and [December 25 run](https://github.com/lh1207/levihuff.net/actions/runs/51816254722) both passed the zero-vulnerability audit, then failed during `npm audit signatures`. Logs show the public `npm-run-all2@9.1.0` attestation endpoint returning HTTP 200, `text/plain`, four bytes, invalid JSON, and `cf-cache-status=HIT`. Cache age increased from about 2.67 to 2.75 million seconds. All four attempts exhausted. This is evidence of a malformed cached registry/CDN response, not evidence of a failed package signature. The logs do not establish why fresh-query recovery also failed on those runners.
 
-On December 26, a fresh-query GET returned an attestation object. Direct verification with the same npm version as the failing runner, 11.21.3, passed with 178 registry signatures and 102 attestations. The persisted-malformed-cache integration regression also passed with npm 11.9.0 and 11.21.3, using real upstream signed material. The vulnerability audit reports zero known vulnerabilities. A local successful run does not prove the earlier runner/CDN route has recovered; the PR security run and the next scheduled main run remain the environment-specific checks.
+On December 26, a fresh-query GET returned an attestation object. Direct verification with the same npm version as the failing runner, 11.21.3, passed with 178 registry signatures and 102 attestations. The persisted-malformed-cache integration regression also passed with npm 11.9.0 and 11.21.3, using real upstream signed material. The vulnerability audit reports zero known vulnerabilities. The branch security run [51924590389](https://github.com/lh1207/levihuff.net/actions/runs/51924590389) also passed on GitHub, including verification and malformed-cache recovery. This establishes current runner success, not permanent CDN recovery; the next scheduled main run remains the check for that route.
 
 A separate defect was reproduced during this work: running Playwright while registry recovery was active deleted its temporary cache under `test-results`, causing npm ENOENT errors. Both verifier/recovery temporary directories now live under ignored `node_modules/.cache/registry-verification`, outside Playwright's cleaned output. This race does not explain the December 24-25 malformed-response failures. Signature, provenance, TLS and fail-closed behavior are preserved, without advisory exceptions or skipped verification.
 
@@ -56,7 +56,7 @@ git fetch origin
 git switch fix/audit-accessibility-registry
 npm ci
 npm run build
-python -m http.server 4173 --directory _site
+python -m http.server 4173 --bind 127.0.0.1 --directory _site
 ```
 
 Open `http://localhost:4173` in Firefox and start NVDA. These steps serve only on the local computer; they do not publish the site.
