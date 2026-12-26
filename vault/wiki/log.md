@@ -218,3 +218,8 @@ Started from fetched origin/main 4501bd9. Replaced the untagged resume generator
 ### Short-viewport navigation follow-up
 
 The 320x256 enlarged-text check exposed page-level scroll margins partially obscuring focused drawer links. Scoped drawer scroll spacing and fixed 12px header padding preserve room for the links and focus rings. The regression now checks every link while tabbing through the short viewport, alongside the 640x512 case.
+
+
+### Final registry-run outcome
+
+Push security run 51924985361 failed after four malformed npm-run-all2 attestation responses; PR security run 51924986829 passed on the same 7ea8b34 commit. The canonical CDN probe still reported a four-byte cached text/plain response. The upstream/runner-specific failure remains intermittent and unresolved. Recorded both outcomes in the audit report; fail-closed verification remains enabled.
