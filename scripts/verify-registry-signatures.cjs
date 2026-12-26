@@ -36,7 +36,8 @@ async function runNpmSignatures({ preferOnline, revalidateEndpoints = [] }) {
     // npm's no-cache mode can still serve a stale cached body when revalidation
     // fails. A private cache prevents restored malformed responses from masking
     // a failed fresh fetch. Use a new directory for every recovery attempt.
-    const directory = join(__dirname, "../test-results");
+    // Playwright clears test-results at startup; keep active verification caches separate.
+    const directory = join(__dirname, "../node_modules/.cache/registry-verification");
     mkdirSync(directory, { recursive: true });
     cache = mkdtempSync(join(directory, "npm-verification-"));
     args.push("--cache", cache);
