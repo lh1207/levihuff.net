@@ -213,3 +213,8 @@ Main merge 963474c passed deployment but failed signature verification after res
 ## 2026-12-26 - Accessibility audit follow-up
 
 Started from fetched origin/main 4501bd9. Replaced the untagged resume generator with semantic HTML printed as tagged PDF, retained the Python entry point, and added PDF structure/fact checks to CI. Added 12-route reflow, text-spacing, semantics, contrast and keyboard regressions. Visual review exposed fixed-height header clipping under enlarged/spaced text; the header now grows and its open navigation scrolls within the viewport. Investigated December 24-25 npm verification failures as malformed cached attestation JSON; live verification and injected-cache recovery pass locally with npm 11.9.0 and 11.21.3. Moved verifier temporary caches outside Playwright's cleared output directory after reproducing a concurrent-run deletion. Human screen-reader and native-browser zoom acceptance remains explicitly pending; no conformance claim or production deployment.
+
+
+### Short-viewport navigation follow-up
+
+The 320x256 enlarged-text check exposed page-level scroll margins partially obscuring focused drawer links. Scoped drawer scroll spacing and fixed 12px header padding preserve room for the links and focus rings. The regression now checks every link while tabbing through the short viewport, alongside the 640x512 case.

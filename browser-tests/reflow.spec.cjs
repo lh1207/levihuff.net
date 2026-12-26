@@ -18,8 +18,8 @@ for (const path of paths) {
   test(`reflow, enlarged text, semantics and contrast: ${path}`, async ({ page }) => {
     // CSS viewport equivalents of 200% and 400% page zoom on a 1280px display.
     // Browser zoom itself and screen-reader speech remain manual checks.
-    for (const width of [640, 320]) {
-      await page.setViewportSize({ width, height: 800 });
+    for (const [width, height] of [[640, 512], [320, 256]]) {
+      await page.setViewportSize({ width, height });
       expect((await page.goto(path)).status()).toBe(200);
       await page.evaluate(() => document.fonts.ready);
       if (path === '/projects/' || path === '/blog/') {
@@ -43,8 +43,17 @@ for (const path of paths) {
       expect(brandBox.y + brandBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height);
       await toggle.press('Enter');
       const panel = await page.locator('#mobile-nav').boundingBox();
-      expect(panel.y + panel.height).toBeLessThanOrEqual(800);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(height);
       await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+      const links = page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link');
+      for (const link of await links.all()) {
+        await expect(link).toBeFocused();
+        const box = await link.boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(panel.y + 5);
+        expect(box.y + box.height).toBeLessThanOrEqual(panel.y + panel.height - 5);
+        await page.keyboard.press('Tab');
+      }
+      await expect(toggle).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(toggle).toBeFocused();
     }

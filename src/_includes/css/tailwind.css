@@ -127,6 +127,11 @@
     scroll-margin-block: 88px 24px;
   }
 
+  /* The drawer scrolls independently; page-header offsets can obscure links
+     when enlarged text leaves only a short viewport for the menu. */
+  #mobile-nav { scroll-padding-block: 6px; }
+  #mobile-nav a { scroll-margin-block: 0; }
+
   em { font-style: normal; font-weight: 600; }
 
   ::selection {
