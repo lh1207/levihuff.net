@@ -101,4 +101,4 @@ The migration gave me:
 
 The Dell Optiplex still runs 24/7, and the household services still do the same jobs. The improvement is in everything around them: fewer maintenance paths, clearer responsibilities, and a more deliberate way to detect and recover from failure.
 
-That is the part of self-hosting I find most useful. A homelab is not only a place to install software. It is a place to practice choosing boundaries, operating within constraints, and leaving the system easier to understand than it was before.
+This is what I find useful about a homelab: I can practice making systems easier to understand while working within real constraints.

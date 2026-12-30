@@ -13,7 +13,6 @@ description: Levi Huff, Information Technology graduate in Washington Court Hous
           <h1 class="font-syne text-4xl md:text-5xl font-bold leading-[1.1] text-fg-1 mt-3">Levi Huff</h1>
           <h2 class="font-syne text-2xl md:text-3xl font-semibold text-fg-1 mt-4">{{ career.headline }}</h2>
           <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4">{{ career.summary }}</p>
-          <p class="font-plex text-base text-fg-3 leading-relaxed mt-4">{{ career.background }}</p>
           <p class="font-plex text-base text-fg-2 mt-3">{{ career.seeking }}</p>
           <p class="font-plex text-base text-fg-2 leading-relaxed mt-4"><strong>{{ career.degree }}</strong>, {{ career.institution }}. {{ career.study }}</p>
           <p class="font-jb text-mono-sm text-fg-3 mt-4">Based in {{ career.location.base }}. {{ career.location.preference }}</p>
@@ -34,14 +33,16 @@ description: Levi Huff, Information Technology graduate in Washington Court Hous
     <div class="max-w-site mx-auto px-4 md:px-6">
       <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EXPERIENCE</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Support experience.</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <div class="mt-8 border-t border-hair-1">
         {% for entry in experience %}
           {% if loop.index <= 3 %}
-          <div class="bg-surface-2 border border-hair-1 rounded-d-lg p-6">
-            <h3 class="font-syne text-xl font-semibold text-fg-1">{{ entry.company }}</h3>
-            <p class="font-jb text-mono-sm text-fg-3 mt-2">{{ entry.focusAreas }}</p>
-            <p class="font-plex text-base text-fg-2 leading-relaxed mt-4">{{ entry.description }}</p>
-          </div>
+          <article class="border-b border-hair-1 py-6 md:grid md:grid-cols-3 md:gap-8">
+            <div>
+              <h3 class="font-syne text-xl font-semibold text-fg-1">{{ entry.company }}</h3>
+              <p class="font-jb text-mono-sm text-fg-3 mt-2">{{ entry.focusAreas }}</p>
+            </div>
+            <p class="font-plex text-base text-fg-2 leading-relaxed mt-4 md:col-span-2 md:mt-0">{{ entry.description }}</p>
+          </article>
           {% endif %}
         {% endfor %}
       </div>
@@ -53,9 +54,9 @@ description: Levi Huff, Information Technology graduate in Washington Court Hous
     <div class="max-w-site mx-auto px-4 md:px-6">
       <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; SUPPORT AREAS</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">What I can support.</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
+      <div class="mt-8 grid gap-x-12 md:grid-cols-2">
         {% for area in career.supportAreas %}
-        <article class="bg-surface-2 border border-hair-1 rounded-d-lg p-6">
+        <article class="border-t border-hair-1 py-6">
           <h3 class="font-syne text-xl font-semibold text-fg-1">{{ area.heading }}</h3>
           <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">{{ area.text }}</p>
         </article>

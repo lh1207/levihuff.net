@@ -26,7 +26,7 @@ description: IT support experience, technical skills, education, and current lea
 
   <section id="experience" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; 01 / EXPERIENCE</p>
+      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EXPERIENCE</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Support experience.</h2>
       <div class="mt-8">{% for entry in experience %}{% include "components/experience-card.njk" %}{% endfor %}</div>
     </div>
@@ -34,7 +34,7 @@ description: IT support experience, technical skills, education, and current lea
 
   <section id="skills" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; 02 / SKILLS</p>
+      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; SKILLS</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Technical skills.</h2>
       <div class="mt-8 grid gap-6 md:grid-cols-2">{% for group in skills %}{% include "components/skill-group.njk" %}{% endfor %}</div>
     </div>
@@ -42,9 +42,9 @@ description: IT support experience, technical skills, education, and current lea
 
   <section id="education" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; 03 / EDUCATION</p>
+      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EDUCATION</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Education.</h2>
-      <div class="bg-surface-2 border border-hair-1 rounded-d-lg p-6 md:p-8 mt-8 max-w-prose">
+      <div class="border-t border-hair-1 pt-6 mt-8 max-w-prose">
         <h3 class="font-syne text-xl font-semibold text-fg-1">{{ career.degree }}</h3>
         <p class="font-plex text-base text-fg-2 mt-2">{{ career.institution }}</p>
       </div>
@@ -53,7 +53,7 @@ description: IT support experience, technical skills, education, and current lea
 
   <section id="learning" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; 04 / CURRENT LEARNING</p>
+      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; CURRENT LEARNING</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">{{ career.learning.heading }}</h2>
       <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4 max-w-prose">{{ career.learning.text }}</p>
     </div>
@@ -65,7 +65,6 @@ description: IT support experience, technical skills, education, and current lea
         <div>
           <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; OUTSIDE WORK</p>
           <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Trombone with UC Bearcat Marching Band.</h2>
-          <p class="font-plex text-base text-fg-2 leading-relaxed mt-4">A photo-supported part of my University of Cincinnati experience.</p>
         </div>
         <img src="/images/about/band-action.jpg" alt="Levi Huff playing trombone with the University of Cincinnati Bearcat Marching Band" width="960" height="1200" loading="lazy" class="w-full rounded-d-lg border border-hair-1">
       </div>
@@ -74,13 +73,12 @@ description: IT support experience, technical skills, education, and current lea
   {# Direct answers for people and answer engines #}
   <section id="quick-answers" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; 06 / QUICK ANSWERS</p>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; QUICK ANSWERS</p>
       <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Frequently asked questions.</h2>
-      <p class="font-plex text-lg text-fg-2 leading-relaxed mt-3 max-w-prose">Concise answers about my background, technical focus, and current search.</p>
 
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
+      <div class="mt-8 max-w-prose border-t border-hair-1">
         {% for item in answers %}
-        <article class="bg-surface-2 border border-hair-1 rounded-d-lg p-6">
+        <article class="border-b border-hair-1 py-6">
           <h3 class="font-syne text-lg font-semibold text-fg-1 leading-snug">{{ item.question }}</h3>
           <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">{{ item.answer }}</p>
         </article>

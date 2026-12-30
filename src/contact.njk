@@ -8,18 +8,18 @@ description: Contact Levi Huff about IT support, help desk, desktop support, and
   <section class="py-16 md:py-20">
     <div class="max-w-site mx-auto px-4 md:px-6">
       <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; CONTACT</p>
-      <h1 class="font-syne text-4xl font-bold text-fg-1 mt-3">Let’s talk support work.</h1>
+      <h1 class="font-syne text-4xl font-bold text-fg-1 mt-3">Contact me</h1>
       <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4 max-w-prose">{{ career.seeking }}</p>
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        <div class="bg-surface-2 border border-hair-1 rounded-d-lg p-6">
+      <div class="mt-12 border-t border-hair-1 md:grid md:grid-cols-3 md:gap-10">
+        <div class="py-8 md:col-span-2">
           <p class="font-jb text-mono-xs uppercase text-amber">EMAIL</p>
-          <a href="mailto:{{ site.email }}" class="font-plex text-lg text-amber mt-3 block focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">{{ site.email }}</a>
-          <div class="mt-6 flex flex-col gap-3">
+          <a href="mailto:{{ site.email }}" class="font-syne text-2xl md:text-3xl font-semibold text-amber mt-3 inline-block focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">{{ site.email }}</a>
+          <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
             <a href="{{ site.social.github }}" class="font-jb text-sm text-fg-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">GitHub &rarr;</a>
             <a href="{{ site.social.linkedin }}" class="font-jb text-sm text-fg-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">LinkedIn &rarr;</a>
           </div>
         </div>
-        <div class="bg-surface-2 border border-hair-1 rounded-d-lg p-6">
+        <div class="border-t border-hair-1 py-8 md:border-t-0">
           <p class="font-jb text-mono-xs uppercase text-amber">PREFERENCES</p>
           <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">Based in {{ career.location.base }}. {{ career.location.preference }}</p>
         </div>

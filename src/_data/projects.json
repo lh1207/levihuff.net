@@ -63,7 +63,7 @@
     "paragraphs": [
       {
         "label": "My work",
-        "text": "Razor interface, API and data access, Chart.js visualizations, and Docker configuration. Linked commits in the case study."
+        "text": "Razor interface, API and data access, Chart.js visualizations, and Docker configuration. The case study links to the relevant commits."
       },
       {
         "label": "Skills",

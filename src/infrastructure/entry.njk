@@ -33,10 +33,10 @@ eleventyComputed:
       <p class="font-plex text-lg text-fg-2 leading-relaxed mt-8 max-w-prose">{{ entry.summary }}</p>
 
       {% if entry.details.length %}
-      <div class="mt-8 bg-surface-2 border border-hair-1 rounded-d-lg p-6 md:p-8 max-w-prose">
-        <dl class="space-y-5">
+      <div class="mt-8 border-t border-hair-1 pt-6 max-w-prose">
+        <dl class="divide-y divide-hair-1">
           {% for item in entry.details %}
-          <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 py-4">
             <dt class="font-jb text-sm text-amber sm:w-44 shrink-0">{{ item.label }}</dt>
             <dd class="font-plex text-base text-fg-2 leading-relaxed">{{ item.text }}</dd>
           </div>
