@@ -48,9 +48,10 @@ for (const path of paths) {
       const links = page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link');
       for (const link of await links.all()) {
         await expect(link).toBeFocused();
-        const box = await link.boundingBox();
-        expect(box.y).toBeGreaterThanOrEqual(panel.y + 5);
-        expect(box.y + box.height).toBeLessThanOrEqual(panel.y + panel.height - 5);
+        await expect.poll(async () => {
+          const box = await link.boundingBox();
+          return box.y >= panel.y + 5 && box.y + box.height <= panel.y + panel.height - 5;
+        }, { message: 'focused link and focus ring stay inside the navigation panel' }).toBe(true);
         await page.keyboard.press('Tab');
       }
       await expect(toggle).toBeFocused();
