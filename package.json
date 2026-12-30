@@ -29,7 +29,7 @@
     "@tailwindcss/cli": "^4.3.5",
     "gray-matter": "npm:@11ty/gray-matter@3.1.1",
     "markdown-it": "^15.2.1",
-    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-anchor": "^10.1.1",
     "motion": "15.0.3",
     "npm-run-all2": "^9.1.0",
     "tailwindcss": "^4.3.5",
