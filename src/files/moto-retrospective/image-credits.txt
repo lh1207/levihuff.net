@@ -1,0 +1,59 @@
+Image credits for "What I did with a $186 Motorola"
+
+The three project images below are unchanged upstream PNG assets, reproduced
+as interface illustrations. Their original bytes are also the files served
+on this website. They are not screenshots captured from Levi Huff's device,
+and do not demonstrate his installed app versions, inventory or configuration.
+
+AFWall+
+Project: https://github.com/ukanth/afwall
+Attribution: AFWall+ project and contributors.
+Source revision: 0502e6f17ceda08069720ff2f260902690e65e9b
+Source image:
+https://github.com/ukanth/afwall/blob/0502e6f17ceda08069720ff2f260902690e65e9b/screenshots/Main_2.0.png
+Local original: /images/blog/moto-retrospective/afwall-upstream.png
+Project licence: GNU General Public License version 3, as provided in LICENSE.
+Upstream notice: https://github.com/ukanth/afwall/blob/master/LICENSE
+Included licence text: /files/moto-retrospective/afwall-LICENSE.txt
+Changes: None. Display dimensions are set in HTML; source PNG is unmodified.
+
+App Manager
+Project: https://github.com/MuntashirAkon/AppManager
+Attribution: Muntashir Al-Islam and App Manager contributors.
+Source revision: dc4154f4c04399602895f31f9390bb66b25ea8a0
+Source image:
+https://github.com/MuntashirAkon/AppManager/blob/dc4154f4c04399602895f31f9390bb66b25ea8a0/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png
+Local original: /images/blog/moto-retrospective/app-manager-upstream.png
+Project licence: GNU General Public License version 3 or later, per COPYING.
+Upstream notice:
+https://github.com/MuntashirAkon/AppManager/blob/dc4154f4c04399602895f31f9390bb66b25ea8a0/COPYING
+Included notice: /files/moto-retrospective/app-manager-COPYING.txt
+Included licence text: /files/moto-retrospective/app-manager-LICENSE.txt
+Changes: None. The dark/light comparison is part of the upstream asset.
+
+Obtainium
+Project: https://github.com/ImranR98/Obtainium
+Attribution: ImranR98 and Obtainium contributors.
+Source revision: 9f0bb2c82a4d91361f5c2f709a3f730cd9d39629
+Source image:
+https://github.com/ImranR98/Obtainium/blob/9f0bb2c82a4d91361f5c2f709a3f730cd9d39629/assets/screenshots/1.apps.png
+Local original: /images/blog/moto-retrospective/obtainium-upstream.png
+Project licence: GNU General Public License version 3, as provided in LICENSE.txt.
+Upstream notice:
+https://github.com/ImranR98/Obtainium/blob/9f0bb2c82a4d91361f5c2f709a3f730cd9d39629/LICENSE.txt
+Included licence text: /files/moto-retrospective/obtainium-LICENSE.txt
+Changes: None. Display dimensions are set in HTML; source PNG is unmodified.
+
+Project licence references above are the repository notices; no separate
+screenshot-specific Creative Commons licence is asserted. Third-party names
+and logos shown inside upstream screenshots retain their respective rights.
+
+Unsplash photograph
+
+Workspace photograph: Jakub Żerdzicki, Unsplash photo QUtrcUo5-GI.
+https://unsplash.com/photos/a-person-codes-while-taking-notes-QUtrcUo5-GI
+https://unsplash.com/@jakubzerdzicki
+Existing website asset: /images/blog/making-my-ai-workflow-keep-its-receipts.webp
+
+The photograph is illustrative, credited in the article, and used under
+the Unsplash License: https://unsplash.com/license

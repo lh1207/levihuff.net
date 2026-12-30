@@ -29,7 +29,7 @@ sources: []
 
 ## How it works
 
-- **Plugins**: `@11ty/eleventy-plugin-rss@3` (Atom feed) and `@11ty/eleventy-plugin-syntaxhighlight@5` (Prism code blocks). RSS v3 ships ESM-first, so its default export is loaded via `require("@11ty/eleventy-plugin-rss").default`.
+- **Plugins**: `@11ty/eleventy-plugin-rss@4` (Atom feed) and `@11ty/eleventy-plugin-syntaxhighlight@5` (Prism code blocks). RSS v4 ships ESM-first, so its default export is loaded via `require("@11ty/eleventy-plugin-rss").default`.
 - **Development server**: passthrough assets are served directly during `eleventy --serve`, avoiding parallel-copy races in Eleventy 3.1.6 incremental builds.
 - **Markdown**: `markdown-it` with `html: true`, `linkify: true`, `typographer: true`, plus `markdown-it-anchor` for accessible heading permalinks. The anchor plugin injects `header-anchor`, which Tailwind keeps through `@source inline()` in the CSS entrypoint.
 - **Collections**: `posts` (all `src/blog/**/*.md`), `tagList` (deduplicated, sorted tags across posts).

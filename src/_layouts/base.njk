@@ -68,6 +68,9 @@
   <link rel="preload" href="/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  {% if analytics.goatCounterEndpoint %}
+  <link rel="preconnect" href="https://gc.zgo.at" crossorigin>
+  {% endif %}
   <link rel="stylesheet" href="/css/styles.css?v={{ gitHash }}">
   <style>[v-cloak]{display:none;}</style>
   <script type="application/ld+json">
@@ -134,11 +137,11 @@
 
     if (hero && !reducedMotion.matches) {
       try {
-        const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/motion@10.18.0/+esm');
+        const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/motion@15.0.3/+esm');
         if (!reducedMotion.matches) {
           const items = hero.querySelectorAll('[data-motion="hero-item"]');
           if (items.length) {
-            animate(items, { y: [20, 0] }, { delay: stagger(0.12), duration: 0.5, easing: [0.25, 0.1, 0.25, 1] });
+            animate(items, { y: [20, 0] }, { delay: stagger(0.12), duration: 0.5, ease: [0.25, 0.1, 0.25, 1] });
           }
         }
       } catch (error) {
@@ -284,5 +287,38 @@
       }
     })();
   </script>
+  {% if analytics.goatCounterEndpoint %}
+  <script
+    data-goatcounter="{{ analytics.goatCounterEndpoint | escape }}"
+    async
+    src="https://gc.zgo.at/count.js"></script>
+  <script type="module">
+    const counters = document.querySelectorAll('[data-view-count]');
+    if (counters.length) {
+      const endpoint = document.querySelector('script[data-goatcounter]').dataset.goatcounter;
+      const path = counters[0].dataset.viewCount;
+      const url = endpoint.slice(0, -'/count'.length) + '/counter/' + encodeURIComponent(path) + '.json';
+
+      try {
+        const response = await fetch(url, { credentials: 'omit' });
+        // An unseen path is reported as 404 with a JSON count of zero.
+        if (response.ok || response.status === 404) {
+          const { count } = await response.json();
+          if (typeof count === 'string' && /^\d+(?:[., '\u00a0\u202f]\d{3})*$/.test(count) &&
+              (response.ok || count === '0')) {
+            for (const counter of counters) {
+              counter.textContent = count + (count === '1' ? ' view' : ' views');
+              counter.hidden = false;
+              const separator = counter.previousElementSibling;
+              if (separator?.hasAttribute('data-view-count-separator')) separator.hidden = false;
+            }
+          }
+        }
+      } catch {
+        // The post remains readable when public counts are unavailable.
+      }
+    }
+  </script>
+  {% endif %}
 </body>
 </html>

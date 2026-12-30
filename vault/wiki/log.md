@@ -12,6 +12,19 @@ sources: []
 
 # Wiki Log
 
+## 2026-12-17 - Reusable page-view counting added
+
+Added optional GoatCounter tracking across HTML pages and a reusable visible
+counter that appears in blog post metadata. Production configuration comes from
+the `GOATCOUNTER_ENDPOINT` GitHub Actions secret, so a missing endpoint cleanly
+disables analytics and the display. The endpoint is validated during builds.
+Documented activation and reuse for other pages and added production-build
+coverage.
+
+## 2026-12-15 - Hardened registry-signature retries
+
+Investigated PR #169's intermittent `npm audit signatures` failure. The failed push job and passing pull-request job used the same commit, Node 26.13.1, npm 11.20.0, runner image, and npm cache key; they differed by Azure region (`eastus2` failed with a non-JSON `OK` attestation response while `eastus` passed). A later AWS `us-west-2` rerun also passed. Replaced the blanket retry with a fail-closed verifier that retries only recognized transport errors, immediately blocks definitive or unknown verification failures, and emits safe public-registry response metadata without bodies or headers. Added regressions for recovery, exhaustion, definitive failure, and malformed diagnostics. Merge and deployment remain with the owner.
+
 ## 2026-10-15 - Support career cleanup PR
 
 - [[Support Career Cleanup PR]] records the isolated branch and reconciliation with main at `195efec`.
@@ -164,3 +177,34 @@ Created:
 MCP: skipped for now (Claude Code already has direct filesystem access to `vault/` in this repo; no separate MCP server needed for this workflow).
 
 Content for modules/decisions/dependencies/flows was seeded from the parent repo's own `CLAUDE.md` architecture documentation plus direct file reads (`package.json`, `eleventy.config.cjs`, `.gitignore`), not from a `.raw/` source dump - there was no external source to ingest, this is first-party documentation of the live codebase.
+
+- 2026-11-02: Added dated infrastructure SVG diagrams and optional figure metadata. Homelab migration topology corrected against source records; planned Windows roles remain labeled. No merge or deployment.
+
+# 2026-11-02 dependency patch
+
+Fetched origin and fast-forwarded the working branch to main 049d9e8 before edits. Scoped recursive-copy's minimatch dependency to official patched 11.0.4; retained every-severity audit enforcement. Clean install, all 179 tests (including a new copy-filter integration test and production build), and the zero-finding audit pass. See [[Tech Stack]].
+
+---
+
+## 2026-12-14 - Apollo 11 dependency refresh
+
+Updated PR #168's npm manifest and lockfile to the latest compatible direct and transitive releases, including Eleventy 4.0.0-alpha.13, Tailwind 4.3.5, Vitest 5.1.2, Motion 15.0.2, Vue 3.5.47, and npm-run-all2 9.1.0. Removed obsolete dependency overrides and updated setup-node to 7.2.0 at its immutable commit SHA. Registry-signature verification now retries transient network failures three times while retaining a fail-closed result. The Apollo article and its two visuals are unchanged.
+
+Validation: clean npm install, zero-finding audit, 181 verified registry signatures, 85 verified attestations, a valid dependency tree, and all 190 tests passed on Node 24.19.0 and the minimum supported Node 22.22.2.
+
+
+## 2026-12-23 - Dependency refresh from latest main
+
+Checked out main and fast-forwarded to origin/main `5052456` before updating dependencies. Refreshed RSS 4.0.1, maintained gray-matter 3.1.1, markdown-it 15.2.1, Playwright 1.66.1, Motion 15.0.3, Vue 3.5.48, and compatible transitive packages. Browser imports match the exact audited pins; Eleventy stays at the adopted latest 4.x alpha.13. Updated current dependency documentation.
+
+Validation on Node 24.19.0/npm 11.9.0: clean npm ci, valid complete dependency tree, all 206 unit/integration/build tests, all 15 Chromium browser/accessibility/view-count tests (test GoatCounter endpoint), zero known vulnerabilities with no exceptions, 178 verified registry signatures, and 102 verified attestations.
+
+
+## 2026-12-23 - Fix persistent registry cache recovery
+
+After PR #182 merged, added a follow-up fix for GitHub registry attestation responses that remained malformed across all revalidation retries. Targeted HTTPS request cache keys now change on malformed-response recovery without changing npm verification. Added failure-precedence and request-scope regressions, plus a GitHub integration step that injects persistent malformed input and requires real upstream verification after recovery. Local validation: all 236 tests pass; the forced malformed-response check recovers and verifies 178 signatures and 102 attestations. See [[Tech Stack]] for the cache failure and recovery contract.
+
+
+## 2026-12-23 - Isolate malformed-response retries from restored npm caches
+
+Main merge 963474c passed deployment but failed signature verification after restoring an npm cache. npm revalidation may fall back to stale cached data after transport failure, so targeted CDN cache keys alone did not cover this case. Added a fresh per-attempt recovery cache and cleanup, plus a regression that seeds persistent malformed cached content and simulates failed revalidation. Full signature/provenance verification remains required. See [[Tech Stack]].

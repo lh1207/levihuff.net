@@ -33,7 +33,22 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.setLibrary("md", mdLib);
   // Preserve table semantics while allowing wide Markdown tables to scroll
   // independently. The wrapper is keyboard reachable without JavaScript.
-  mdLib.renderer.rules.table_open = () => '<div class="table-scroll" role="region" aria-label="Table (scroll horizontally)" tabindex="0"><table>\n';
+  mdLib.core.ruler.after("inline", "table_region_labels", ({ tokens }) => {
+    let section = "";
+    let number = 0;
+    for (const [index, token] of tokens.entries()) {
+      if (token.type === "heading_open") {
+        section = tokens[index + 1].children
+          .filter(child => child.type === "text" || child.type === "code_inline")
+          .map(child => child.content).join("").trim();
+      } else if (token.type === "table_open") {
+        const context = section ? `, ${section}` : "";
+        token.attrSet("aria-label", `Table ${++number}${context} (scroll horizontally)`);
+      }
+    }
+  });
+  mdLib.renderer.rules.table_open = (tokens, index, options, env, renderer) =>
+    `<div class="table-scroll" role="region"${renderer.renderAttrs(tokens[index])} tabindex="0"><table>\n`;
   mdLib.renderer.rules.table_close = () => '</table></div>\n';
   // Copy static assets
   eleventyConfig.addPassthroughCopy("src/images");

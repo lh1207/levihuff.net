@@ -1,86 +1,117 @@
 ---
 layout: base.njk
-title: IT support and help desk
-description: Levi Huff, Information Technology graduate in Washington Court House, Ohio. Prior IT support and recent Kroger customer service. Seeking help desk and desktop support roles.
+title: IT support, labs, and technical writing
+description: Levi Huff, Information Technology graduate in Washington Court House, Ohio. Field notes on IT support, Windows labs, homelab infrastructure, and software projects.
 ---
 
 <div class="bg-surface-1 text-fg-1">
-  <section class="py-16 md:py-20">
+  <section id="hero" class="py-12 md:py-16 border-b border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <div class="flex flex-col md:flex-row md:items-center md:gap-12 lg:gap-16">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between md:gap-12">
         <div class="flex-1 min-w-0 max-w-prose">
-          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; IT SUPPORT</p>
-          <h1 class="font-syne text-4xl md:text-5xl font-bold leading-[1.1] text-fg-1 mt-3">Levi Huff</h1>
-          <h2 class="font-syne text-2xl md:text-3xl font-semibold text-fg-1 mt-4">{{ career.headline }}</h2>
-          <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4">{{ career.summary }}</p>
-          <p class="font-plex text-base text-fg-2 mt-3">{{ career.seeking }}</p>
-          <p class="font-plex text-base text-fg-2 leading-relaxed mt-4"><strong>{{ career.degree }}</strong>, {{ career.institution }}. {{ career.study }}</p>
-          <p class="font-jb text-mono-sm text-fg-3 mt-4">Based in {{ career.location.base }}. {{ career.location.preference }}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/files/Levi_Huff_Resume.pdf" download="Levi_Huff_Resume.pdf" class="inline-flex items-center bg-amber text-surface-0 font-plex font-semibold px-6 py-3 rounded-md focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Download resume</a>
-            <a href="/about/#experience" class="inline-flex items-center bg-surface-2 border border-hair-1 text-fg-1 font-plex font-medium px-6 py-3 rounded-md focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">See experience</a>
-            <a href="mailto:{{ site.email }}" class="inline-flex items-center bg-surface-2 border border-hair-1 text-fg-1 font-plex font-medium px-6 py-3 rounded-md focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Email me</a>
+          <p data-motion="hero-item" class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; IT SUPPORT &middot; LAB NOTES</p>
+          <h1 data-motion="hero-item" class="font-syne text-4xl md:text-5xl font-bold leading-[1.1] text-fg-1 mt-3">Levi Huff</h1>
+          <p data-motion="hero-item" class="font-plex text-lg text-fg-2 leading-relaxed mt-4">{{ career.headline }}. {{ career.summary }}</p>
+          <p data-motion="hero-item" class="font-jb text-mono-sm text-fg-3 mt-4">{{ career.degree }}, {{ career.institution }} &middot; {{ career.study }}</p>
+          <p data-motion="hero-item" class="font-jb text-mono-sm text-fg-3 mt-2">Based in {{ career.location.base }}. {{ career.location.preference }}</p>
+          <div data-motion="hero-item" class="mt-6 flex flex-wrap gap-3">
+            <a href="/blog/" class="inline-flex items-center bg-amber hover:bg-amber-hi text-surface-0 font-plex font-semibold px-5 py-2.5 rounded-d-md">Read blog</a>
+            <a href="/files/Levi_Huff_Resume.pdf" download="Levi_Huff_Resume.pdf" class="inline-flex items-center bg-surface-2 hover:bg-surface-3 border border-hair-1 text-fg-1 font-plex font-medium px-5 py-2.5 rounded-d-md">Download resume</a>
+            <a href="/about/" class="inline-flex items-center bg-surface-2 hover:bg-surface-3 border border-hair-1 text-fg-1 font-plex font-medium px-5 py-2.5 rounded-d-md">About and experience</a>
           </div>
         </div>
-        <div class="mt-10 md:mt-0 flex-shrink-0">
-          <img src="/images/profile.jpg" alt="Levi Huff" width="800" height="800" loading="eager" class="w-40 h-40 md:w-52 md:h-52 rounded-full object-cover border-2 border-hair-1">
+        <div class="mt-8 md:mt-0 shrink-0">
+          <img src="/images/profile.jpg" alt="Levi Huff" width="800" height="800" loading="eager" class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-2 border-hair-1">
         </div>
       </div>
     </div>
   </section>
 
-  <section id="experience" class="py-12 md:py-16">
+  <section id="writing" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EXPERIENCE</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Support experience.</h2>
-      <div class="mt-8 border-t border-hair-1">
-        {% for entry in experience %}
-          {% if loop.index <= 3 %}
-          <article class="border-b border-hair-1 py-6 md:grid md:grid-cols-3 md:gap-8">
-            <div>
-              <h3 class="font-syne text-xl font-semibold text-fg-1">{{ entry.company }}</h3>
-              <p class="font-jb text-mono-sm text-fg-3 mt-2">{{ entry.focusAreas }}</p>
-            </div>
-            <p class="font-plex text-base text-fg-2 leading-relaxed mt-4 md:col-span-2 md:mt-0">{{ entry.description }}</p>
-          </article>
-          {% endif %}
-        {% endfor %}
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; 01 / LATEST WRITING</p>
+          <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Recent posts.</h2>
+          <div class="mt-6 divide-y divide-hair-1/50 border-t border-b border-hair-1/50">
+            {%- set latestPosts = collections.posts | reverse -%}
+            {%- for post in latestPosts -%}
+              {%- if loop.index <= 4 %}
+            <article class="py-5">
+              <p class="font-jb text-mono-sm text-fg-3"><time datetime="{{ post.date | dateIso }}">{{ post.date | dateReadable }}</time> &middot; {{ post.templateContent | readingTime }}</p>
+              <h3 class="font-plex text-xl font-semibold text-fg-1 mt-1.5"><a href="{{ post.url }}" class="hover:text-amber">{{ post.data.title }}</a></h3>
+              {%- if post.data.description %}
+              <p class="font-plex text-sm text-fg-2 leading-relaxed mt-2">{{ post.data.description }}</p>
+              {%- endif %}
+            </article>
+              {%- endif -%}
+            {%- endfor %}
+          </div>
+          <div class="mt-6 flex flex-wrap gap-6 font-jb text-sm">
+            <a href="/blog/" class="text-amber hover:text-amber-hi">All posts &rarr;</a>
+            <a href="/feed.xml" class="text-fg-3 hover:text-amber">Atom feed &rarr;</a>
+          </div>
+        </div>
+
+        <aside aria-labelledby="highlights-heading" class="lg:col-span-5">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; 02 / START HERE</p>
+          <h2 id="highlights-heading" class="font-syne text-3xl font-semibold text-fg-1 mt-2">Highlights.</h2>
+          <p class="font-plex text-sm text-fg-3 mt-2">Representative notes across labs and networking study.</p>
+          <div class="mt-6 space-y-4">
+            {%- for item in highlights %}
+            <article class="bg-surface-2 border border-hair-1 rounded-d-lg p-5 hover:border-hair-2">
+              <p class="font-jb text-mono-xs uppercase text-amber">{{ item.category }}</p>
+              <h3 class="font-plex text-lg font-semibold text-fg-1 mt-1.5"><a href="{{ item.url }}" class="hover:text-amber">{{ item.title }}</a></h3>
+              <p class="font-plex text-sm text-fg-2 leading-relaxed mt-2">{{ item.summary }}</p>
+            </article>
+            {%- endfor %}
+          </div>
+        </aside>
       </div>
-      <a href="/about/#experience" class="inline-flex mt-6 font-jb text-sm text-amber focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Full experience &rarr;</a>
     </div>
   </section>
 
-  <section class="py-12 md:py-16">
+  <section id="labs" class="py-12 md:py-16 border-t border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; SUPPORT AREAS</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">What I can support.</h2>
-      <div class="mt-8 grid gap-x-12 md:grid-cols-2">
-        {% for area in career.supportAreas %}
-        <article class="border-t border-hair-1 py-6">
-          <h3 class="font-syne text-xl font-semibold text-fg-1">{{ area.heading }}</h3>
-          <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">{{ area.text }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  <section class="py-12 md:py-16">
-    <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; LAB NOTES</p>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; 03 / LAB NOTES</p>
       <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Personal infrastructure work.</h2>
       <div class="mt-8 grid gap-6 md:grid-cols-2">
-        {% for entry in infra %}
-          {% if entry.featured %}
+        {%- for entry in infra -%}
+          {%- if entry.featured -%}
             {% include "components/infra-card.njk" %}
-          {% endif %}
-        {% endfor %}
+          {%- endif -%}
+        {%- endfor %}
       </div>
-      <a href="/infrastructure/" class="inline-flex mt-6 font-jb text-sm text-amber focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">View lab notes &rarr;</a>
+      <a href="/infrastructure/" class="inline-flex mt-6 font-jb text-sm text-amber hover:text-amber-hi">View lab notes &rarr;</a>
+    </div>
+  </section>
+
+  <section id="projects" class="py-12 md:py-16 border-t border-hair-1/40">
+    <div class="max-w-site mx-auto px-4 md:px-6">
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; 04 / SELECTED PROJECTS</p>
+      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Software and academic work.</h2>
+      <div class="mt-6 divide-y divide-hair-1/50 border-t border-b border-hair-1/50">
+        {%- for project in projects -%}
+          {%- if project.category == "software" %}
+        <article class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-3">
+          <div class="min-w-0 max-w-prose">
+            <h3 class="font-plex text-lg font-semibold text-fg-1">{{ project.title }}</h3>
+            <p class="font-plex text-sm text-fg-2 leading-relaxed mt-1">{{ project.description | safe }}</p>
+            {%- if project.stack or project.meta %}
+            <p class="font-jb text-mono-xs text-fg-3 mt-2">{% if project.stack %}{{ project.stack }}{% endif %}{% if project.stack and project.meta %} &middot; {% endif %}{% if project.meta %}{{ project.meta }}{% endif %}</p>
+            {%- endif %}
+          </div>
+          {%- if project.link %}
+          <a href="{{ project.link }}"{% if project.link.startsWith("https://") %} target="_blank" rel="noopener noreferrer"{% endif %} class="shrink-0 font-jb text-sm text-amber hover:text-amber-hi">{{ project.linkLabel }}<span class="sr-only">: {{ project.title }}</span> &rarr;</a>
+          {%- endif %}
+        </article>
+          {%- endif -%}
+        {%- endfor %}
+      </div>
+      <a href="/projects/" class="inline-flex mt-6 font-jb text-sm text-amber hover:text-amber-hi">All projects &rarr;</a>
     </div>
   </section>
 </div>
-
 
 <script type="application/ld+json">
 {
@@ -88,7 +119,7 @@ description: Levi Huff, Information Technology graduate in Washington Court Hous
   "@type": "WebPage",
   "@id": "{{ site.url }}/#webpage",
   "url": "{{ site.url }}/",
-  "name": "Levi Huff | IT support",
+  "name": "Levi Huff | IT support, labs, and technical writing",
   "description": {{ description | dump | safe }},
   "isPartOf": { "@id": "{{ site.url }}/#website" },
   "about": { "@id": "{{ site.url }}/about/#person" },

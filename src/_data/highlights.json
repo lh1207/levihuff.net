@@ -1,0 +1,20 @@
+[
+  {
+    "category": "WINDOWS LAB",
+    "title": "Building a supported Windows 11 PXE path in my Active Directory lab",
+    "summary": "Hyper-V, WDS, custom WinPE, and an SMB-hosted Windows 11 source to reach a verified Phase 4 deployment boundary.",
+    "url": "/blog/building-a-supported-windows-11-pxe-path/"
+  },
+  {
+    "category": "HOMELAB",
+    "title": "Consolidating my Proxmox homelab around Docker",
+    "summary": "Moving five household services into a Docker LXC while preserving data, rollback paths, and verification notes.",
+    "url": "/blog/consolidating-my-proxmox-homelab/"
+  },
+  {
+    "category": "NETWORK+ STUDY",
+    "title": "Network+ concepts from Networking 1 and 2 at UCincy",
+    "summary": "Connecting university networking coursework to CompTIA Network+ fundamentals and step-by-step IT troubleshooting.",
+    "url": "/blog/network-plus-concepts-from-college/"
+  }
+]

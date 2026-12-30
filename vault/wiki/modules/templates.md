@@ -12,7 +12,7 @@ used_by: []
 tags:
   - module
 created: 2026-07-14
-updated: 2026-10-07
+updated: 2026-12-17
 status: active
 related:
   - "[[Eleventy Config]]"
@@ -33,6 +33,7 @@ Defines how pages are composed from layouts, includes, and data.
 - **Pages** (`src/*.njk`): each declares `layout: base.njk` in frontmatter.
 - **Blog posts** (`src/blog/*.md`): markdown with required frontmatter (`title`, `description`, `date`, `tags`, `layout: post.njk`, `thumbnail`); collected into the `posts` collection.
 - **Tag pages** (`src/tags/`): `index.njk` lists all tags, `tag.njk` paginates posts per tag via the `tagSlug` filter.
+- **Page-view counts**: `base.njk` loads GoatCounter when `GOATCOUNTER_ENDPOINT` is present at build time. Blog posts include `components/view-count.njk`; other pages can reuse the same component. A missing endpoint disables both tracking and display.
 - **Vue islands**: `src/projects.njk` (category filter) and `src/blog/index.njk` (tag filter) load Vue 3 as an inline ES module from `cdn.jsdelivr.net`, pinned to `3.5.34`. Data enters these scripts through the `jsonScript` filter so content cannot close the surrounding script tag. See [[Vue Version Pin]].
 
 ## V2 interaction behavior

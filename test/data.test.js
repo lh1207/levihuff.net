@@ -3,16 +3,43 @@ import { createRequire } from "module";
 import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
+import { execFileSync } from "child_process";
 
 const require = createRequire(import.meta.url);
 const projects = require("../src/_data/projects.json");
 const experience = require("../src/_data/experience.json");
 const skills = require("../src/_data/skills.json");
+const tools = require("../src/_data/tools.json");
 const navigation = require("../src/_data/navigation.json");
 const site = require("../src/_data/site.json");
 const answers = require("../src/_data/answers.json");
 const infra = require("../src/_data/infra.js");
 const career = require("../src/_data/career.json");
+const highlights = require("../src/_data/highlights.json");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+describe("analytics.js", () => {
+  const loadAnalytics = (endpoint) => execFileSync(
+    process.execPath,
+    ["-e", "process.stdout.write(require('./src/_data/analytics.js').goatCounterEndpoint)"],
+    {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, GOATCOUNTER_ENDPOINT: endpoint },
+      stdio: ["ignore", "pipe", "pipe"]
+    }
+  );
+
+  it("accepts an HTTPS GoatCounter count endpoint", () => {
+    expect(loadAnalytics("https://example.goatcounter.com/count"))
+      .toBe("https://example.goatcounter.com/count");
+  });
+
+  it("rejects unsafe or malformed endpoints", () => {
+    expect(() => loadAnalytics("http://example.goatcounter.com/count")).toThrow();
+    expect(() => loadAnalytics('https://example.goatcounter.com/count?q="bad"')).toThrow();
+  });
+});
 
 describe("career.json", () => {
   it("provides the shared career content required by the pages and resume", () => {
@@ -285,6 +312,28 @@ describe("skills.json", () => {
   });
 });
 
+describe("tools.json", () => {
+  it("is a non-empty array", () => {
+    expect(Array.isArray(tools)).toBe(true);
+    expect(tools.length).toBeGreaterThan(0);
+  });
+
+  it("every tool has non-empty name and category strings", () => {
+    for (const tool of tools) {
+      for (const field of ["name", "category"]) {
+        expect(typeof tool[field], `${field} on "${tool.name}"`).toBe("string");
+        expect(tool[field].trim(), `${field} on "${tool.name}"`).not.toBe("");
+      }
+    }
+  });
+
+  it("every category is uppercase", () => {
+    for (const tool of tools) {
+      expect(tool.category, `category on "${tool.name}"`).toBe(tool.category.toUpperCase());
+    }
+  });
+});
+
 describe("navigation.json", () => {
   it("is a non-empty array", () => {
     expect(Array.isArray(navigation)).toBe(true);
@@ -366,4 +415,42 @@ describe("answers.json", () => {
     }
     expect(questions.size).toBe(answers.length);
   });
+});
+
+describe("highlights.json", () => {
+  it("is a non-empty array of curated blog links without em dashes", () => {
+    expect(Array.isArray(highlights)).toBe(true);
+    expect(highlights.length).toBeGreaterThan(0);
+    const urls = new Set();
+    for (const item of highlights) {
+      for (const field of ["category", "title", "summary", "url"]) {
+        expect(typeof item[field], `${field} on "${item.title}"`).toBe("string");
+        expect(item[field].trim(), `${field} on "${item.title}"`).not.toBe("");
+      }
+      expect(item.category).toBe(item.category.toUpperCase());
+      expect(item.url).toMatch(/^\/blog\/[a-z0-9-]+\/$/);
+      urls.add(item.url);
+    }
+    expect(urls.size).toBe(highlights.length);
+    expect(JSON.stringify(highlights)).not.toContain("—");
+  });
+});
+
+describe("Infrastructure diagrams", () => {
+  const entries = require("../src/_data/infra.js");
+  for (const entry of entries.filter(e => e.diagram)) {
+    it(`${entry.slug} has accessible, local diagram metadata`, () => {
+      const d = entry.diagram;
+      expect(d.src).toMatch(/^\/images\/infrastructure\/[a-z-]+\.svg$/);
+      expect(d.alt.length).toBeGreaterThan(40);
+      expect(d.caption.length).toBeGreaterThan(40);
+      expect(d.width).toBeGreaterThan(0);
+      expect(d.height).toBeGreaterThan(0);
+      expect(d.sources.length).toBeGreaterThan(0);
+      for (const source of d.sources) {
+        expect(source.label.length).toBeGreaterThan(0);
+        expect(source.url).toMatch(/^https:\/\/github.com\//);
+      }
+    });
+  }
 });

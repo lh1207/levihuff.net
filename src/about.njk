@@ -1,77 +1,157 @@
 ---
 layout: base.njk
 title: About
-description: IT support experience, technical skills, education, and current learning for Levi Huff.
+description: Background, current focus, IT support experience, skills and tools, education, and colophon for Levi Huff.
 ---
 
 <div class="bg-surface-1 text-fg-1">
-  <section class="py-16 md:py-20">
+  <section class="py-12 md:py-16 border-b border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; ABOUT</p>
-      <h1 class="font-syne text-4xl font-bold text-fg-1 mt-3">About Levi Huff</h1>
-      <p class="font-plex text-lg text-fg-2 leading-relaxed mt-5">{{ career.summary }}</p>
-      <p class="font-plex text-base text-fg-2 leading-relaxed mt-4">{{ career.background }}</p>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; ABOUT</p>
+      <h1 class="font-syne text-4xl font-bold leading-[1.1] tracking-[-0.02em] text-fg-1 mt-3">About Levi Huff</h1>
+      <p class="font-plex text-lg text-fg-2 leading-relaxed mt-5 max-w-prose">{{ career.summary }} {{ career.seeking }}</p>
+      <p class="font-plex text-base text-fg-2 leading-relaxed mt-4 max-w-prose">{{ career.background }} I focus on understanding how systems are used in practice before making changes, with attention to maintainability, clarity, and user impact.</p>
+      <p class="font-plex text-base text-fg-3 leading-relaxed mt-4 max-w-prose">This site documents my support background, personal Windows and homelab work, and study notes without ads, tracking banners, or paywalls.</p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="/files/Levi_Huff_Resume.pdf" download="Levi_Huff_Resume.pdf" class="inline-flex items-center bg-amber text-surface-0 font-plex font-semibold px-6 py-3 rounded-md focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Download resume</a>
-        <a href="/contact/" class="inline-flex items-center bg-surface-2 border border-hair-1 text-fg-1 font-plex font-medium px-6 py-3 rounded-md focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Contact me</a>
+        <a href="/files/Levi_Huff_Resume.pdf" download="Levi_Huff_Resume.pdf" class="inline-flex items-center bg-amber hover:bg-amber-hi text-surface-0 font-plex font-semibold px-5 py-2.5 rounded-d-md transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Download resume</a>
+        <a href="/contact/" class="inline-flex items-center bg-surface-2 hover:bg-surface-3 border border-hair-1 hover:border-hair-2 text-fg-1 font-plex font-medium px-5 py-2.5 rounded-d-md transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Contact me</a>
       </div>
       <nav aria-label="About page sections" class="flex flex-wrap gap-x-6 gap-y-2 mt-6 font-jb text-sm text-amber">
-        <a href="#experience" class="py-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Experience</a>
-        <a href="#skills" class="py-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Skills</a>
-        <a href="#education" class="py-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Education</a>
-        <a href="#learning" class="py-2 focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Current study</a>
+        <a href="#now" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Now</a>
+        <a href="#experience" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Experience</a>
+        <a href="#skills" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Skills and tools</a>
+        <a href="#education" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Education</a>
+        <a href="#colophon" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">About this site</a>
+        <a href="#quick-answers" class="py-2 hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Quick answers</a>
       </nav>
     </div>
   </section>
 
-  <section id="experience" class="py-12 md:py-16">
+  <section id="now" class="py-12 md:py-16">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EXPERIENCE</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Support experience.</h2>
-      <div class="mt-8">{% for entry in experience %}{% include "components/experience-card.njk" %}{% endfor %}</div>
-    </div>
-  </section>
-
-  <section id="skills" class="py-12 md:py-16">
-    <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; SKILLS</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Technical skills.</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-2">{% for group in skills %}{% include "components/skill-group.njk" %}{% endfor %}</div>
-    </div>
-  </section>
-
-  <section id="education" class="py-12 md:py-16">
-    <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; EDUCATION</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Education.</h2>
-      <div class="border-t border-hair-1 pt-6 mt-8 max-w-prose">
-        <h3 class="font-syne text-xl font-semibold text-fg-1">{{ career.degree }}</h3>
-        <p class="font-plex text-base text-fg-2 mt-2">{{ career.institution }}</p>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; NOW</p>
+      <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Current focus.</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <article class="border-t border-hair-1 pt-6">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">ROLE SEARCH</p>
+          <h3 class="font-plex text-xl font-semibold text-fg-1 mt-2">Help desk and desktop support</h3>
+          <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">{{ career.seeking }}</p>
+          <p class="font-jb text-mono-sm text-fg-3 leading-relaxed mt-4">Based in {{ career.location.base }}. {{ career.location.preference }}</p>
+        </article>
+        <article class="border-t border-hair-1 pt-6">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">{{ networkingStudy.status }}</p>
+          <h3 class="font-plex text-xl font-semibold text-fg-1 mt-2">{{ career.learning.heading }}</h3>
+          <p class="font-plex text-base text-fg-2 leading-relaxed mt-3">{{ career.learning.text }}</p>
+          <p class="font-plex text-sm text-fg-3 leading-relaxed mt-3">{{ networkingStudy.scope }}</p>
+          <ul class="mt-4 space-y-1.5 font-jb text-sm">
+            {% for link in networkingStudy.links %}
+            <li>
+              <a href="{{ link.url }}" class="text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">{{ link.label }} &rarr;</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </article>
       </div>
     </div>
   </section>
 
-  <section id="learning" class="py-12 md:py-16">
+  <section id="experience" class="py-12 md:py-16 border-t border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; CURRENT LEARNING</p>
-      <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">{{ career.learning.heading }}</h2>
-      <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4 max-w-prose">{{ career.learning.text }}</p>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; EXPERIENCE</p>
+      <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Support and customer-facing experience.</h2>
+      <div class="mt-8 max-w-prose">{% for entry in experience %}{% include "components/experience-card.njk" %}{% endfor %}</div>
     </div>
   </section>
 
-  <section class="py-12 md:py-16">
+  <section id="skills" class="py-12 md:py-16 border-t border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
-      <div class="grid gap-6 md:grid-cols-2 items-center">
-        <div>
-          <p class="font-jb text-mono-xs uppercase text-amber" aria-hidden="true">&#9658; OUTSIDE WORK</p>
-          <h2 class="font-syne text-3xl font-semibold text-fg-1 mt-2">Trombone with UC Bearcat Marching Band.</h2>
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; SKILLS AND TOOLS</p>
+      <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Technical skills and tools.</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">{% for group in skills %}{% include "components/skill-group.njk" %}{% endfor %}</div>
+
+      <div id="tools" class="mt-6 pt-8 border-t border-hair-1/40">
+        <h3 class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">TOOLS BY CONTEXT</h3>
+        <p class="font-plex text-sm text-fg-3 mt-2 max-w-prose">Grouped by where each tool was used: support work, internships, personal labs, or software projects.</p>
+        <ul class="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+          {% for tool in tools %}
+          <li class="border-t border-hair-1 py-3 flex flex-col justify-between">
+            <span class="font-plex text-base font-medium text-fg-1">{{ tool.name }}</span>
+            <span class="font-jb text-mono-xs tracking-[0.04em] uppercase text-fg-3 mt-1">{{ tool.category }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="py-12 md:py-16 border-t border-hair-1/40">
+    <div class="max-w-site mx-auto px-4 md:px-6">
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; EDUCATION AND OUTSIDE WORK</p>
+      <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">University of Cincinnati.</h2>
+      <div class="mt-8 grid gap-8 md:grid-cols-2 items-center">
+        <div class="space-y-6">
+          <div class="border-t border-hair-1 pt-6">
+            <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">DEGREE</p>
+            <h3 class="font-syne text-xl font-semibold text-fg-1 mt-2">{{ career.degree }}</h3>
+            <p class="font-plex text-base text-fg-2 mt-2">{{ career.institution }}</p>
+          </div>
+          <div>
+            <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">OUTSIDE WORK</p>
+            <h3 class="font-syne text-xl font-semibold text-fg-1 mt-2">Trombone with UC Bearcat Marching Band.</h3>
+          </div>
         </div>
         <img src="/images/about/band-action.jpg" alt="Levi Huff playing trombone with the University of Cincinnati Bearcat Marching Band" width="960" height="1200" loading="lazy" class="w-full rounded-d-lg border border-hair-1">
       </div>
     </div>
   </section>
+
+  <section id="colophon" class="py-12 md:py-16 border-t border-hair-1/40">
+    <div class="max-w-site mx-auto px-4 md:px-6">
+      <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; ABOUT THIS SITE</p>
+      <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Colophon and where to follow.</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <article class="border-t border-hair-1 pt-6">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">SUBSCRIBE AND PROFILES</p>
+          <h3 class="font-plex text-xl font-semibold text-fg-1 mt-2">Official links and feed</h3>
+          <p class="font-plex text-sm text-fg-2 leading-relaxed mt-3">Follow new posts in any feed reader or find my public code and profile links below.</p>
+          <dl class="mt-5 space-y-3 text-sm">
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+              <dt class="font-jb text-fg-3 sm:w-28 shrink-0">Atom feed</dt>
+              <dd><a href="/feed.xml" class="font-jb text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">/feed.xml</a></dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+              <dt class="font-jb text-fg-3 sm:w-28 shrink-0">GitHub</dt>
+              <dd><a href="{{ site.social.github }}" target="_blank" rel="noopener noreferrer" class="font-jb text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">github.com/lh1207</a></dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+              <dt class="font-jb text-fg-3 sm:w-28 shrink-0">LinkedIn</dt>
+              <dd><a href="{{ site.social.linkedin }}" target="_blank" rel="noopener noreferrer" class="font-jb text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">linkedin.com/in/levihuff1207</a></dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+              <dt class="font-jb text-fg-3 sm:w-28 shrink-0">Email</dt>
+              <dd><a href="mailto:{{ site.email }}" class="font-jb text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">{{ site.email }}</a></dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="border-t border-hair-1 pt-6">
+          <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber">BUILD AND EVIDENCE</p>
+          <h3 class="font-plex text-xl font-semibold text-fg-1 mt-2">How this site is built</h3>
+          <p class="font-plex text-sm text-fg-2 leading-relaxed mt-3">Built as static HTML with Eleventy and Tailwind CSS, served dark-only with local fonts and automated tests on every build.</p>
+          <p class="font-plex text-sm text-fg-2 leading-relaxed mt-3">Employer duties, personal lab configurations, and academic team projects are kept distinct and linked to inspectable source files where available.</p>
+          <ul class="mt-5 space-y-1.5 font-jb text-sm">
+            <li><a href="/blog/how-this-site-works/" class="text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">How this site works &rarr;</a></li>
+            <li><a href="/blog/teaching-my-portfolio-to-answer-for-itself/" class="text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Canonical identity and structured data &rarr;</a></li>
+            <li><a href="/llms.txt" class="text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Site guide (/llms.txt) &rarr;</a></li>
+            <li><a href="https://github.com/lh1207/levihuff.net" target="_blank" rel="noopener noreferrer" class="text-amber hover:text-amber-hi transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">Site source on GitHub &rarr;</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
   {# Direct answers for people and answer engines #}
-  <section id="quick-answers" class="py-12 md:py-16">
+  <section id="quick-answers" class="py-12 md:py-16 border-t border-hair-1/40">
     <div class="max-w-site mx-auto px-4 md:px-6">
       <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-amber" aria-hidden="true">&#9658; QUICK ANSWERS</p>
       <h2 class="font-syne text-3xl font-semibold leading-snug tracking-[-0.02em] text-fg-1 mt-2">Frequently asked questions.</h2>
@@ -86,7 +166,6 @@ description: IT support experience, technical skills, education, and current lea
       </div>
     </div>
   </section>
-
 </div>
 
 <script type="application/ld+json">
