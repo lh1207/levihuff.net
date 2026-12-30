@@ -45,7 +45,7 @@ async function main() {
     // Only the regression skips retry sleeps; production keeps bounded backoff.
     const code = `require(${JSON.stringify(verifier)}).verifySignatures({wait: async () => {}}).catch(error => {console.error(error.message); process.exitCode=1;})`;
     const verified = await run(process.execPath, ["-e", code], { NPM_REGISTRY_RECOVERY_TEST_MODE: "recover" });
-    if (verified.status !== 0 || !events().includes("fresh") || !verified.output.includes("a fresh CDN cache key") ||
+    if (verified.status !== 0 || !events().includes("fresh") || !verified.output.includes("the public Yarn registry mirror") ||
         !verified.output.includes("verified registry signatures") || !verified.output.includes("verified attestations")) {
       throw new Error("Registry cache recovery regression failed: a poisoned restored cache must trigger fresh-cache recovery and complete npm verification.");
     }

@@ -42,7 +42,9 @@ https.request = function malformedAttestationRequest(...args) {
     (!options.port || String(options.port) === "443") &&
     (!options.method || options.method === "GET");
   const target = registryGet && options.path === path;
-  const recovery = registryGet && options.path?.startsWith(`${path}?npm-attestation-revalidate=`);
+  const recovery = (options?.hostname || options?.host) === "registry.yarnpkg.com" &&
+    (!options.protocol || options.protocol === "https:") && (!options.port || String(options.port) === "443") &&
+    (!options.method || options.method === "GET") && options.path?.startsWith(`${path}?npm-attestation-revalidate=`);
   const seededCache = process.env.NPM_REGISTRY_RECOVERY_SEEDED_CACHE;
   const usingSeededCache = seededCache && effectiveCache() === resolve(seededCache);
   const seed = process.env.NPM_REGISTRY_RECOVERY_TEST_MODE === "seed";

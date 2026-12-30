@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const { canonicalEndpoint, createRevalidatingRequest } = require("../scripts/registry-cache-revalidation.cjs");
 const endpoint = "https://registry.npmjs.org/-/npm/v1/attestations/npm-run-all2@9.1.0";
 const path = new URL(endpoint).pathname;
+const mirror = { hostname: "registry.yarnpkg.com", host: "registry.yarnpkg.com", servername: "registry.yarnpkg.com" };
 const suffix = "?npm-attestation-revalidate=fresh%20request";
 
 describe("npm attestation request cache revalidation", () => {
@@ -20,7 +21,7 @@ describe("npm attestation request cache revalidation", () => {
     expect(() => canonicalEndpoint(value)).toThrow();
   });
 
-  it("changes only a targeted GET path and preserves TLS, headers, callback, receiver, and result", () => {
+  it("redirects only a targeted GET and preserves TLS settings, callback, receiver, and result", () => {
     const result = {};
     const original = vi.fn().mockReturnValue(result);
     const nonce = vi.fn().mockReturnValue("fresh request");
@@ -31,7 +32,7 @@ describe("npm attestation request cache revalidation", () => {
       port: 443, method: "GET", headers, ca: "configured CA", rejectUnauthorized: true };
     const receiver = {};
     expect(wrapped.call(receiver, options, callback)).toBe(result);
-    expect(original.mock.calls[0]).toEqual([{ ...options, path: path + suffix }, callback]);
+    expect(original.mock.calls[0]).toEqual([{ ...options, ...mirror, path: path + suffix }, callback]);
     expect(original.mock.contexts[0]).toBe(receiver);
     expect(original.mock.calls[0][0].headers).toEqual(headers);
     expect(options.path).toBe(path);
@@ -43,7 +44,7 @@ describe("npm attestation request cache revalidation", () => {
     const callback = () => {};
     const wrapped = createRevalidatingRequest(original, [endpoint], () => "fresh request");
     wrapped(input, callback);
-    expect(original.mock.calls[0]).toEqual([input, { path: path + suffix }, callback]);
+    expect(original.mock.calls[0]).toEqual([input, { ...mirror, path: path + suffix }, callback]);
   });
 
   it("honors effective URL option overrides and preserves the supplied options", () => {
@@ -53,7 +54,7 @@ describe("npm attestation request cache revalidation", () => {
     const options = { path, headers: { accept: "application/json" }, agent: {} };
     wrapped("https://registry.npmjs.org/something-else", options, callback);
     expect(original.mock.calls[0]).toEqual(["https://registry.npmjs.org/something-else",
-      { ...options, path: path + suffix }, callback]);
+      { ...options, ...mirror, path: path + suffix }, callback]);
     expect(options.path).toBe(path);
   });
 
@@ -63,13 +64,13 @@ describe("npm attestation request cache revalidation", () => {
     const wrapped = createRevalidatingRequest(original, [endpoint], nonce);
     wrapped(endpoint);
     wrapped(endpoint);
-    expect(original.mock.calls[0]).toEqual([endpoint, { path: path + "?npm-attestation-revalidate=first" }]);
-    expect(original.mock.calls[1]).toEqual([endpoint, { path: path + "?npm-attestation-revalidate=second" }]);
+    expect(original.mock.calls[0]).toEqual([endpoint, { ...mirror, path: path + "?npm-attestation-revalidate=first" }]);
+    expect(original.mock.calls[1]).toEqual([endpoint, { ...mirror, path: path + "?npm-attestation-revalidate=second" }]);
   });
 
   it.each([
-    { headers: { "If-None-Match": '"old"', "if-modified-since": "yesterday", Accept: "application/json", authorization: "retained" },
-      expected: { Accept: "application/json", authorization: "retained" } },
+    { headers: { "If-None-Match": '"old"', "if-modified-since": "yesterday", Accept: "application/json", authorization: "secret", Host: "registry.npmjs.org", Cookie: "secret", "Proxy-Authorization": "secret" },
+      expected: { Accept: "application/json" } },
     { headers: { "IF-NONE-MATCH": '"old"', "If-Modified-Since": "yesterday", accept: "application/json" },
       expected: { accept: "application/json" } },
     { headers: ["Accept", "application/json", "If-None-Match", '"old"', "IF-MODIFIED-SINCE", "yesterday", "X-Extra", "retained"],
