@@ -7,17 +7,9 @@ layout: post.njk
 thumbnail: /images/blog/accessibility-keyboard.jpg
 ---
 
-Accessibility isn't just about compliance. It's about building apps that work for everyone. Thinking about accessibility from the start makes apps more usable and easier to maintain.
-
-## Why accessibility matters
+Accessible web design helps people navigate and use an application with a keyboard, screen reader, or other assistive technology. These are the practices I keep in mind when building a site.
 
 ![Keyboard for accessible web navigation](/images/blog/accessibility-keyboard.jpg)
-
-Accessible web applications:
-- Work for users with disabilities
-- Provide better experiences for all users
-- Are easier to maintain and update
-- Align with professional best practices
 
 ## Practical implementation
 
@@ -86,14 +78,4 @@ Accessibility testing should be part of the development process:
 - Automated accessibility testing tools
 - User testing with people who have disabilities
 
-## Long-term benefits
-
-Projects that incorporate accessibility from the start are:
-- Easier to maintain and update
-- More resilient to changes in technology
-- Better positioned for future requirements
-- More professional in their implementation
-
-## Conclusion
-
-Accessibility is essential for professional web applications. When I build accessibility into projects from the start, the apps work better for everyone and are easier to maintain.
+Keyboard and screen reader checks can reveal problems that automated tools miss. Record the results and revisit them when the interface changes.

@@ -120,4 +120,4 @@ Phase 4 is complete. The lab now proves a supported custom-WinPE PXE path throug
 
 The larger lab is not complete yet. Phase 5 adds the Group Policy suite. Later phases cover golden-image capture and deployment, Configuration Manager prerequisites and installation, application and update operations, compliance, and the controlled handoff from WDS PXE to Configuration Manager PXE.
 
-That distinction is important. The current milestone is substantial and independently verifiable, but it is a boundary inside a longer build. The next phase starts from evidence, checkpoints, and a repository that records not only what worked, but why the design changed when the original plan stopped matching current platform support.
+This verified milestone is one phase of a longer build. The repository records the checkpoints, what worked, and why the design changed to match current platform support.
