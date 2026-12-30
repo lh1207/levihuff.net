@@ -3,7 +3,7 @@ const { randomUUID } = require("node:crypto");
 const { urlToHttpOptions } = require("node:url");
 
 const PREFIX = "/-/npm/v1/attestations/";
-const CONDITIONAL_HEADER = /^(?:if-none-match|if-modified-since)$/i;
+const CONDITIONAL_HEADER = /^(?:if-none-match|if-modified-since|host|authorization|proxy-authorization|cookie)$/i;
 
 function unconditionalHeaders(headers) {
   if (Array.isArray(headers)) {
@@ -54,18 +54,21 @@ function createRevalidatingRequest(original, endpoints, nonce = randomUUID) {
       return original.apply(this, args);
     }
 
-    // Change only the request URL's cache key. Node still checks TLS against the
-    // same registry host, and npm still verifies the returned signed material.
+    // The npm CDN may ignore query strings in its cache key. Fetch the same
+    // attestation from the public Yarn registry mirror, with TLS verification;
+    // npm still verifies the returned signed material against its trust roots.
     const nextPath = `${path}?npm-attestation-revalidate=${encodeURIComponent(nonce())}`;
     // A 304 would reuse the malformed canonical URL's local cache entry, so
     // request the complete fresh response rather than conditional validation.
-    const freshHeaders = options.headers === undefined ? {} : { headers: unconditionalHeaders(options.headers) };
+    const headers = unconditionalHeaders(options.headers);
+    const freshHeaders = headers === undefined ? {} : { headers };
+    const mirror = { hostname: "registry.yarnpkg.com", host: "registry.yarnpkg.com", servername: "registry.yarnpkg.com" };
     if (isUrl) {
-      const overrides = { ...(args[1] && typeof args[1] === "object" ? args[1] : {}), ...freshHeaders, path: nextPath };
+      const overrides = { ...(args[1] && typeof args[1] === "object" ? args[1] : {}), ...freshHeaders, ...mirror, path: nextPath };
       if (typeof args[1] === "function") args.splice(1, 0, overrides);
       else args[1] = overrides;
     } else {
-      args[0] = { ...options, ...freshHeaders, path: nextPath };
+      args[0] = { ...options, ...freshHeaders, ...mirror, path: nextPath };
     }
     return original.apply(this, args);
   };

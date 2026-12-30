@@ -126,7 +126,7 @@ async function verifySignatures({
       throw new Error(`Registry signature verification exhausted ${attempts} attempts after transient failures; the last result was ${detail}.`);
     }
     const retryDelayMs = RETRY_DELAYS[attempt - 1];
-    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation${revalidateEndpoints.size ? ", an isolated npm cache, and a fresh CDN cache key for malformed attestation endpoints" : ""} in ${retryDelayMs / 1000}s.\n`);
+    stderr.write(`Transient registry signature failure on attempt ${attempt}/${attempts}; retrying with npm cache revalidation${revalidateEndpoints.size ? ", an isolated npm cache, and the public Yarn registry mirror for malformed attestation endpoints" : ""} in ${retryDelayMs / 1000}s.\n`);
     await wait(retryDelayMs);
   }
 }
