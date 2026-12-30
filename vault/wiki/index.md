@@ -24,7 +24,7 @@ Master catalog of every page in this vault. Update this on every change.
 
 - [[Modules Index]]
   - [[Eleventy Config]] - semantic table wrappers and keyboard code scrolling
-  - [[CSS Pipeline]] - shared narrow-screen wrapping and heading scale
+  - [[CSS Pipeline]] - narrow-screen wrapping, heading scale and enlarged-text navigation scrolling
   - [[Data Layer]] - optional dated infrastructure diagram metadata and SVG figures
   - [[Template System]] - accessible navigation, static fallbacks, and hero-only Motion
 
@@ -47,7 +47,7 @@ Master catalog of every page in this vault. Update this on every change.
 ## Flows
 
 - [[Flows Index]]
-  - [[Build Pipeline]]
+  - [[Build Pipeline]] - tagged resume generation and PDF accessibility regressions
   - [[Deploy Pipeline]] - CI rejects every vulnerability; the main ruleset requires the legacy audit status name
 
 ## Meta

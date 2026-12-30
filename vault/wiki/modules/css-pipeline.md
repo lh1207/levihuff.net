@@ -53,3 +53,8 @@ The h1 utility scales from 32px to 44px on narrow viewports. Main content wraps 
 ## Open questions
 
 - None currently open.
+
+
+## Enlarged-text navigation (December 26, 2026)
+
+The shared header grows with its text instead of fixing its height. Its flex-column layout limits the open drawer to the remaining viewport height. Drawer links override the page-level scroll margin, and the drawer has six pixels of scroll padding so a focused link and its ring stay visible in a short viewport. The route regression covers 640x512 and 320x256 CSS viewports with 200% text and increased spacing, including Tab through every menu link. See `docs/accessibility-follow-up-2026-12-26.md` for the remaining NVDA/Firefox and native zoom acceptance steps.

@@ -44,7 +44,7 @@ To add a new utility class, use it directly in a template — Tailwind picks it 
 
 ### Data layer
 
-Career positioning and degree/current-study facts live in `src/_data/career.json`; the PDF generator `scripts/build-resume.py` shares that data. `retiredInfrastructure.json` lists noindex redirects for retired entries. See `docs/credibility-audit-2026-10-14.md` before adding claims. Do not turn study into an earned credential or configuration files into uptime evidence.
+Career positioning and degree/current-study facts live in `src/_data/career.json`; the tagged PDF generator `scripts/build-resume.cjs` shares that data (`scripts/build-resume.py` remains a compatibility entry point). Regenerate with installed Playwright Chromium: `node scripts/build-resume.cjs`. See `docs/accessibility-follow-up-2026-12-26.md` for structural checks and remaining assistive-technology validation. `retiredInfrastructure.json` lists noindex redirects for retired entries. See `docs/credibility-audit-2026-10-14.md` before adding claims. Do not turn study into an earned credential or configuration files into uptime evidence.
 
 All structured content lives in `src/_data/` as JSON files plus one CommonJS module (`infra.js`), automatically available as template globals:
 

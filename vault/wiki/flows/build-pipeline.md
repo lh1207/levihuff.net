@@ -5,7 +5,7 @@ status: active
 tags:
   - flow
 created: 2026-07-14
-updated: 2026-08-18
+updated: 2026-12-26
 related:
   - "[[Eleventy Config]]"
   - "[[CSS Pipeline]]"
@@ -36,3 +36,9 @@ sources: []
 ## Related flows
 
 - [[Deploy Pipeline]] - wraps this flow with test-then-deploy
+
+## Resume accessibility
+
+The committed resume is generated separately with `node scripts/build-resume.cjs`, using shared career data, semantic HTML and Playwright Chromium's tagged PDF output. The Python entry point delegates to it. Normal site builds copy the committed PDF without regenerating it. Install Playwright Chromium before regeneration, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed browser.
+
+CI checks the committed PDF's structure with `scripts/check-resume-accessibility.py` (hash-pinned pypdf) and the built PDF's career facts with `scripts/check-resume.cjs` (Poppler). This does not certify PDF/UA conformance or screen-reader speech. See `docs/accessibility-follow-up-2026-12-26.md`.
