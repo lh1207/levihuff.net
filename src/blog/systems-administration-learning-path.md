@@ -9,7 +9,7 @@ thumbnail: /images/blog/sysadmin-server-room.jpg
 
 ![Server rack in professional data center environment](/images/blog/sysadmin-server-room.jpg)
 
-Systems administration requires understanding how different operating systems work, how to troubleshoot issues, and how to configure systems for reliability. Practical exposure to Linux, Windows, and macOS systems provides a foundation for professional work.
+These notes cover the Linux, Windows, and macOS topics I have encountered through coursework and personal projects.
 
 ## Multi-platform experience
 
@@ -71,26 +71,6 @@ Reliability work includes:
 - Monitoring system health
 - Planning maintenance windows
 
-## Academic and personal context
+## Putting the topics into practice
 
-Academic coursework provides structured learning opportunities, while personal projects allow for experimentation and deeper exploration of specific topics. Both contexts contribute to developing practical systems administration skills.
-
-## Professional application
-
-The skills developed through academic and personal work translate to professional contexts:
-- Supporting business systems
-- Troubleshooting user issues
-- Implementing system improvements
-- Maintaining system documentation
-- Contributing to infrastructure decisions
-
-## Key takeaways
-
-1. **Multi-platform experience is valuable**: Understanding different operating systems provides flexibility
-2. **Troubleshooting is a core skill**: Systematic problem-solving approaches are essential
-3. **Documentation supports reliability**: Clear documentation helps maintain systems over time
-4. **Practical experience complements theory**: Hands-on work reinforces academic learning
-
-## Conclusion
-
-Systems administration requires both theoretical understanding and practical experience. By working with Linux, Windows, and macOS systems through troubleshooting, configuration, and reliability work, IT graduates can continue developing skills for support and systems administration roles.
+My [Windows deployment lab](/infrastructure/imaging-lab/) documents one way I have applied these topics: configuring a deployment environment, troubleshooting its boot path, and recording the results.

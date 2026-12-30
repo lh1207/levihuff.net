@@ -15,6 +15,7 @@ const site = require("../src/_data/site.json");
 const answers = require("../src/_data/answers.json");
 const infra = require("../src/_data/infra.js");
 const career = require("../src/_data/career.json");
+const highlights = require("../src/_data/highlights.json");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("analytics.js", () => {
@@ -416,6 +417,24 @@ describe("answers.json", () => {
   });
 });
 
+describe("highlights.json", () => {
+  it("is a non-empty array of curated blog links without em dashes", () => {
+    expect(Array.isArray(highlights)).toBe(true);
+    expect(highlights.length).toBeGreaterThan(0);
+    const urls = new Set();
+    for (const item of highlights) {
+      for (const field of ["category", "title", "summary", "url"]) {
+        expect(typeof item[field], `${field} on "${item.title}"`).toBe("string");
+        expect(item[field].trim(), `${field} on "${item.title}"`).not.toBe("");
+      }
+      expect(item.category).toBe(item.category.toUpperCase());
+      expect(item.url).toMatch(/^\/blog\/[a-z0-9-]+\/$/);
+      urls.add(item.url);
+    }
+    expect(urls.size).toBe(highlights.length);
+    expect(JSON.stringify(highlights)).not.toContain("—");
+  });
+});
 
 describe("Infrastructure diagrams", () => {
   const entries = require("../src/_data/infra.js");

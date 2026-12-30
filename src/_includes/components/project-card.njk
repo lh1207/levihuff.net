@@ -1,4 +1,4 @@
-<article class="bg-surface-2 border border-hair-1 rounded-d-lg overflow-hidden hover:border-hair-2 hover:-translate-y-0.5 hover:shadow-d-md transition-[transform,border-color,box-shadow] duration-[180ms]">
+<article class="border-t border-hair-1 pt-6">
 
   {% if project.image %}
   <div class="h-52 bg-surface-inset overflow-hidden">
@@ -12,7 +12,7 @@
   </div>
   {% endif %}
 
-  <div class="p-6">
+  <div class="pt-5">
     {% if project.stack %}
     <p class="font-jb text-mono-xs tracking-[0.04em] uppercase text-fg-3">STACK &middot; {{ project.stack }}</p>
     {% endif %}
@@ -49,7 +49,7 @@
       href="{{ project.link }}"
       {% if not project.link.startsWith('/') %}target="_blank" rel="noopener noreferrer"{% endif %}
       class="inline-flex items-center gap-1 mt-5 font-jb text-sm text-fg-2 hover:text-amber transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">
-      {{ project.linkLabel | default("View") }} &rarr;{% if not project.link.startsWith('/') %}<span class="sr-only"> (opens in new tab)</span>{% endif %}
+      {{ project.linkLabel | default("View") }}<span class="sr-only">: {{ project.title }}</span> &rarr;{% if not project.link.startsWith('/') %}<span class="sr-only"> (opens in new tab)</span>{% endif %}
     </a>
     {% endif %}
   </div>

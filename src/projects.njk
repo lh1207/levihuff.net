@@ -12,7 +12,7 @@ description: Personal, lab, and academic team projects by Levi Huff.
       <p class="font-plex text-lg text-fg-2 leading-relaxed mt-4 max-w-prose">Personal, lab, and academic team projects covering Windows administration, self-hosting, ticketing, web development, and Android.</p>
 
       {# Static fallback: always visible; Vue removes it on mount #}
-      <div id="projects-static" class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div id="projects-static" class="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2">
         {% for project in projects %}
         {% set project = project %}
         {% include "components/project-card.njk" %}
@@ -47,11 +47,11 @@ description: Personal, lab, and academic team projects by Levi Huff.
         <transition-group
           tag="div"
           name="card"
-          class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          class="grid gap-x-8 gap-y-12 md:grid-cols-2">
           <article
             v-for="project in filteredProjects"
             :key="project.title"
-            class="bg-surface-2 border border-hair-1 rounded-d-lg overflow-hidden hover:border-hair-2 hover:-translate-y-0.5 hover:shadow-d-md transition-[transform,border-color,box-shadow] duration-[180ms]">
+            class="border-t border-hair-1 pt-6">
 
             <div v-if="project.image" class="h-52 bg-surface-inset overflow-hidden">
               <img
@@ -63,7 +63,7 @@ description: Personal, lab, and academic team projects by Levi Huff.
                 :class="['w-full h-full', project.imageClass === 'logo' ? 'object-contain p-6 bg-surface-1' : project.imageClass === 'screenshot' ? 'object-contain' : 'object-cover']">
             </div>
 
-            <div class="p-6">
+            <div class="pt-5">
               <p v-if="project.stack" class="font-jb text-mono-xs tracking-[0.04em] uppercase text-fg-3">STACK &middot; {% raw %}{{ project.stack }}{% endraw %}</p>
 
               <h2 class="font-syne text-xl font-semibold text-fg-1 mt-2 leading-snug">
@@ -98,7 +98,7 @@ description: Personal, lab, and academic team projects by Levi Huff.
                 :target="project.link.startsWith('/') ? null : '_blank'"
                 :rel="project.link.startsWith('/') ? null : 'noopener noreferrer'"
                 class="inline-flex items-center gap-1 mt-5 font-jb text-sm text-fg-2 hover:text-amber transition-colors duration-[120ms] focus-visible:outline-[3px] focus-visible:outline-amber focus-visible:outline-offset-2">
-                {% raw %}{{ project.linkLabel || 'View' }}{% endraw %} &rarr;<span v-if="!project.link.startsWith('/')" class="sr-only"> (opens in new tab)</span>
+                {% raw %}{{ project.linkLabel || 'View' }}{% endraw %}<span class="sr-only">: {% raw %}{{ project.title }}{% endraw %}</span> &rarr;<span v-if="!project.link.startsWith('/')" class="sr-only"> (opens in new tab)</span>
               </a>
             </div>
 

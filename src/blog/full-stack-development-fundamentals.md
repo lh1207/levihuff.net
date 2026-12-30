@@ -7,7 +7,7 @@ layout: post.njk
 thumbnail: /images/blog/fullstack-workspace.jpg
 ---
 
-Full stack development means understanding how frontend, backend, and database layers work together to build working applications. I learned these concepts by applying them in academic and personal projects.
+I learned how frontend, backend, and database layers connect by working on academic and personal projects.
 
 ## Understanding the layers
 
@@ -55,20 +55,6 @@ Applications that handle data entry, processing, and reporting show how all thre
 
 Workflow tracking applications illustrate how state management flows through all layers. User actions update the frontend, business logic in the backend determines state transitions, and the database maintains the current state of each workflow.
 
-## Key considerations
+## Following a request through the stack
 
-When building full stack applications, several factors are important:
-
-1. **Data Flow**: Understanding how data moves from user input through processing to storage
-2. **Error Handling**: Implementing appropriate error handling at each layer
-3. **Security**: Applying security principles across all layers, not just one
-4. **Performance**: Considering performance implications at each layer
-5. **Maintainability**: Writing code that is clear and maintainable across all layers
-
-## Academic vs. professional context
-
-Academic projects provide opportunities to experiment and learn, while professional work requires balancing functionality with maintainability and reliability. Both contexts contribute to understanding how full stack concepts apply in practice.
-
-## Conclusion
-
-Full stack development is about understanding how different layers of an application work together. Building projects that span frontend, backend, and database layers helps developers understand applications as complete systems.
+A useful way to review an application is to follow a request from the form through validation and storage, including what happens when a step fails. The [AeroAssist case study](/blog/aeroassist-ticketing-system/) shows how I connected Razor Pages, an API, and a database in one project.
